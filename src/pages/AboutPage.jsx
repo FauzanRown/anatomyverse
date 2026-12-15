@@ -129,62 +129,6 @@ export default function AboutPage() {
   );
 }
 
-function AssetStatusSection() {
-  const [rows, setRows] = useState(null);
-  const [targets, setTargets] = useState(null);
-
-  useEffect(() => {
-    let alive = true;
-    checkAsset(assetUrl(AR_CONFIG.targetsFile)).then((ok) => alive && setTargets(ok));
-    Promise.all(
-      ORGANS.map(async (o) => ({
-        organ: o,
-        model: await checkAsset(assetUrl(o.assets.model.src)),
-        marker: await checkAsset(assetUrl(o.assets.ar.markerImage)),
-        audio: await checkAsset(assetUrl(`${o.assets.audio.basePath}/overview.mp3`)),
-      })),
-    ).then((r) => alive && setRows(r));
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  return (
-    <Section id="assets" icon={FolderCog} title="Status aset & konfigurasi konten" className="lg:col-span-2">
-      <p className="text-sm text-slate-400">
-        Konten organ, hotspot, dan path aset diatur di <code className="rounded bg-white/10 px-1">src/data/organs/*.js</code>; konfigurasi umum di <code className="rounded bg-white/10 px-1">src/config/assets.js</code>. Tabel ini memeriksa file yang benar-benar tersedia di server.
-      </p>
-      <p className="mt-3 flex items-center gap-2 text-sm text-slate-300">
-        <StatusIcon ok={targets} /> File marker gabungan <code className="rounded bg-white/10 px-1">{AR_CONFIG.targetsFile}</code>
-      </p>
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[560px] text-left text-sm">
-          <caption className="sr-only">Status ketersediaan aset per organ</caption>
-          <thead className="text-xs uppercase tracking-wider text-slate-500">
-            <tr>
-              <th className="py-2 pr-3">Organ</th>
-              <th className="py-2 pr-3">Model GLB</th>
-              <th className="py-2 pr-3">Gambar marker</th>
-              <th className="py-2 pr-3">Audio rekaman (overview)</th>
-              <th className="py-2">Hotspot</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-white/5 text-slate-300">
-            {(rows ?? ORGANS.map((organ) => ({ organ }))).map((r) => (
-              <tr key={r.organ.id}>
-                <td className="py-2.5 pr-3 font-medium text-white">{r.organ.name}</td>
-                <td className="py-2.5 pr-3"><StatusCell ok={r.model} path={r.organ.assets.model.src} fallback="placeholder" /></td>
-                <td className="py-2.5 pr-3"><StatusCell ok={r.marker} path={r.organ.assets.ar.markerImage} /></td>
-                <td className="py-2.5 pr-3"><StatusCell ok={r.audio} path={`${r.organ.assets.audio.basePath}/overview.mp3`} fallback="Web Speech" /></td>
-                <td className="py-2.5">{r.organ.hotspots.length}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </Section>
-  );
-}
 
 function StatusIcon({ ok }) {
   if (ok === null || ok === undefined) return <Loader2 className="h-4 w-4 animate-spin text-slate-500" aria-label="Memeriksa" />;

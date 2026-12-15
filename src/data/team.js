@@ -2,10 +2,9 @@
  * Data tim pengembang — PLACEHOLDER, silakan ganti dengan data asli.
  */
 export const TEAM = [
-  { name: '[Nama Anggota 1]', role: 'Project Lead & Konten Medis', initials: 'A1' },
-  { name: '[Nama Anggota 2]', role: 'Frontend & 3D Developer', initials: 'A2' },
-  { name: '[Nama Anggota 3]', role: 'AR & Interaction Designer', initials: 'A3' },
-  { name: '[Nama Anggota 4]', role: '3D Artist & Narator', initials: 'A4' },
+  { name: 'Muhammad Fauzan Anwar', role: '2400018012', initials: 'A1' },
+  { name: 'Ahmad Farid Malarangeng', role: 'Frontend & 3D Developer', initials: 'A2' },
+
 ];
 
 export const PROJECT_INFO = {
