@@ -1,0 +1,227 @@
+# AnatomyVerse
+
+Platform edukasi anatomi tubuh manusia berbasis **3D dan WebAR**. Tanpa login dan registrasi: pengguna langsung membuka landing page dan fitur belajar dari browser.
+
+**Teknologi:** React 19, Vite, JavaScript, Tailwind CSS v4, Three.js, MindAR Image Tracking, GLB/glTF, React Router, Lucide React, LocalStorage.
+
+---
+
+## Daftar isi
+
+1. [Fitur](#fitur)
+2. [Instalasi & menjalankan](#instalasi--menjalankan)
+3. [Struktur proyek](#struktur-proyek)
+4. [Mengedit konten organ](#mengedit-konten-organ)
+5. [Menambahkan model 3D (GLB)](#menambahkan-model-3d-glb)
+6. [Membuat marker AR](#membuat-marker-ar)
+7. [Menambahkan audio narator](#menambahkan-audio-narator)
+8. [Status aset saat ini](#status-aset-saat-ini)
+9. [Deploy](#deploy)
+10. [Catatan & keterbatasan](#catatan--keterbatasan)
+
+---
+
+## Fitur
+
+| Halaman | Rute | Isi |
+|---|---|---|
+| Landing page | `/` | Hero dengan ilustrasi tubuh interaktif (klik organ), pengenalan, daftar organ, keunggulan, How It Works (`/#how-it-works`), CTA, footer |
+| Anatomy Explorer | `/explore` | 8 kartu organ, pencarian (nama ID/EN/Latin & nama bagian), filter kategori, empty state |
+| Detail organ / 3D Explorer | `/organ/:id` | Viewer Three.js (OrbitControls, reset kamera, zoom, rotasi otomatis), hotspot bernomor, panel informasi, tab *Anatomy Structure / Function / How It Works / Diseases*, Voice Narrator, fakta, referensi, simulasi |
+| AR Scanner | `/ar`, `/ar/:id` | MindAR + Three.js, izin kamera setelah tombol **Start AR**, status *searching/detected/lost*, kontrol ukuran/rotasi/kemiringan, stop kamera, pemeriksaan prasyarat & aset |
+| Healthy vs Unhealthy | `/compare?organ=id` | Perbandingan visual konseptual, perubahan struktur, faktor risiko, pencegahan, disclaimer medis |
+| Quiz | `/quiz` | Pilihan ganda per organ, *Tebak Bagian Organ*, feedback langsung, progress bar, skor akhir, pembahasan, badge, riwayat (LocalStorage) |
+| About & Guide | `/about` | Tentang & tujuan, panduan AR, persyaratan perangkat, **tabel status aset**, referensi, tim (placeholder) |
+
+Sifat penting:
+
+- **Tidak ada tombol palsu.** Setiap tombol menjalankan aksi atau navigasi nyata.
+- **Placeholder yang jujur.** Jika file GLB belum ada, viewer menampilkan *placeholder skematis* yang dilabeli "bukan model anatomi akurat". AR tidak dapat dimulai jika file marker belum ada.
+- **Narasi tidak pernah diputar otomatis.** Rekaman audio dipakai bila tersedia; jika tidak, aplikasi beralih ke Web Speech API. Subtitle dan transkrip selalu tersedia.
+- **Kamera selalu dibersihkan** saat menekan *Stop*, *Kembali*, berpindah halaman, atau menutup tab.
+
+## Instalasi & menjalankan
+
+Prasyarat: **Node.js 20+** (diuji dengan Node 22) dan npm.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Buka `http://localhost:5173`. Server dev juga dapat diakses dari perangkat lain di jaringan yang sama (`server.host: true`). **Kamera hanya diizinkan browser pada HTTPS atau localhost**, jadi untuk menguji AR di ponsel, gunakan tunnel HTTPS (misalnya `npx localtunnel` atau `ngrok`) atau deploy ke hosting HTTPS.
+
+```bash
+npm run build
+```
+
+```bash
+npm run preview
+```
+
+Hasil build ada di `dist/`.
+
+> **Catatan instalasi:** `mind-ar` membawa dependensi Node `canvas@2` yang gagal dikompilasi di Node 22. `package.json` memakai `overrides` ke `canvas@3` (punya binary prebuilt). Paket ini hanya dipakai skrip compiler marker, tidak ikut ke bundle browser.
+
+## Struktur proyek
+
+```
+anatomyverse/
+├── public/
+│   ├── models/              ← file GLB organ (heart.glb, lungs.glb, …)
+│   ├── markers/
+│   │   ├── targets.mind     ← marker AR hasil kompilasi (semua organ)
+│   │   └── images/          ← gambar marker untuk dicetak
+│   └── audio/<organ>/       ← rekaman narator (opsional) + subtitle .vtt
+├── scripts/
+│   └── generate-markers.mjs ← membuat & mengompilasi marker AR
+└── src/
+    ├── config/assets.js     ← path aset, konfigurasi AR & audio
+    ├── data/
+    │   ├── organs/*.js      ← KONTEN per organ (materi, hotspot, aset, perbandingan)
+    │   ├── quiz.js          ← bank soal kuis
+    │   ├── references.js    ← daftar referensi medis
+    │   ├── narration.js     ← membangun trek narasi dari konten
+    │   ├── categories.js
+    │   └── team.js          ← data tim (placeholder)
+    ├── components/          ← layout, UI reusable, ilustrasi SVG
+    ├── features/
+    │   ├── anatomy/         ← OrganViewer (Three.js), tab info, hotspot, placeholder & loader GLB
+    │   ├── ar-scanner/      ← sesi MindAR
+    │   ├── audio/           ← useNarrator + NarratorPanel
+    │   ├── quiz/            ← engine & runner kuis
+    │   └── simulation/      ← simulasi jantung, paru, ginjal
+    ├── hooks/               ← useProgress, useAssetStatus, useDocumentTitle
+    ├── services/            ← assetService (deteksi file), storage (LocalStorage), badges
+    ├── pages/               ← halaman per rute
+    └── utils/
+```
+
+## Mengedit konten organ
+
+Tidak ada panel admin pada tahap ini; seluruh konten dipisahkan dalam file data terstruktur:
+
+- **`src/data/organs/<organ>.js`** — satu file per organ:
+  - `name`, `englishName`, `latinName`, `system`, `categories`, `accent`, `shortDescription`
+  - `content` — pengertian, lokasi, fungsi, struktur, bagian, mekanisme, hubungan antar-organ, fakta, penyakit
+  - `references` — id referensi dari `src/data/references.js`
+  - `hotspots` — `{ id, name, description, function, position: [x, y, z] }`
+  - `assets.model`, `assets.ar`, `assets.audio` — konfigurasi aset (lihat bagian di bawah)
+  - `simulation` — `'heart' | 'lungs' | 'kidneys' | null`
+  - `comparison` — data Healthy vs Unhealthy (kondisi, teks, perubahan struktur, faktor risiko, pencegahan, penanda visual)
+- **`src/data/quiz.js`** — soal pilihan ganda per organ (`answer` = indeks opsi benar). Mode *Tebak Bagian Organ* dibuat otomatis dari data hotspot.
+- **`src/data/team.js`** — nama tim, institusi, kontak.
+
+Untuk menambah organ baru: buat file baru di `src/data/organs/`, daftarkan di `src/data/organs/index.js`, tambahkan soal di `quiz.js`, dan (opsional) bentuk ilustrasi di `src/components/illustrations/OrganIllustration.jsx` serta placeholder 3D di `src/features/anatomy/three/placeholderModels.js`.
+
+## Menambahkan model 3D (GLB)
+
+1. Siapkan model organ dalam format **`.glb`** (glTF biner). Model terkompresi **Draco** juga didukung.
+   Sumber model harus memiliki lisensi yang mengizinkan penggunaan (mis. CC BY), dan cantumkan atribusinya.
+2. Simpan dengan nama sesuai konfigurasi, misalnya `public/models/heart.glb`. Path diatur di `assets.model.src` pada file organ.
+3. Tidak perlu mengubah kode: aplikasi memeriksa keberadaan file saat runtime. Jika file ada, label "Placeholder skematis" berganti menjadi "Model GLB".
+4. Model otomatis **dipusatkan dan diskalakan** agar dimensi terbesarnya `2.4` unit (`MODEL_NORMALIZED_SIZE` di `src/config/assets.js`). Gunakan `assets.model.rotation` (radian) dan `assets.model.scale` jika orientasi atau ukuran perlu disesuaikan.
+5. **Animasi:** jika GLB berisi animation clip (mis. detak jantung), tombol *Animasi model* (Play/Pause/Reset) muncul otomatis di viewer.
+6. **Menyesuaikan hotspot:** buka `/organ/<id>?debug=hotspots`, klik titik pada permukaan model; koordinat tampil di layar dan di console. Salin nilainya ke `position` hotspot.
+
+Tips: jaga ukuran file < 5 MB (gunakan `gltf-transform optimize` atau Draco) agar cepat dimuat di ponsel.
+
+## Membuat marker AR
+
+AR Scanner memakai **satu file gabungan** `public/markers/targets.mind` berisi semua marker. Urutan target di file tersebut **harus sama** dengan `assets.ar.targetIndex` tiap organ:
+
+| targetIndex | markerId | Organ |
+|---|---|---|
+| 0 | marker-heart | Jantung |
+| 1 | marker-lungs | Paru-paru |
+| 2 | marker-kidneys | Ginjal |
+| 3 | marker-liver | Hati |
+| 4 | marker-brain | Otak |
+| 5 | marker-stomach | Lambung |
+| 6 | marker-intestines | Usus |
+| 7 | marker-pancreas | Pankreas |
+
+### Opsi A — otomatis (sudah dijalankan untuk repo ini)
+
+```bash
+npm run markers
+```
+
+Skrip membuat 8 gambar marker prosedural berkontras tinggi di `public/markers/images/` lalu mengompilasinya dengan compiler offline MindAR menjadi `public/markers/targets.mind` (± 1–2 menit).
+
+Ingin memakai gambar marker sendiri? Ganti file PNG di `public/markers/images/` (nama tetap sama), lalu:
+
+```bash
+npm run markers -- --compile-only
+```
+
+### Opsi B — compiler online MindAR
+
+1. Buka *MindAR Image Target Compiler* (dokumentasi MindAR → Tools → Compile).
+2. Unggah gambar marker **dengan urutan sesuai tabel di atas**.
+3. Unduh hasilnya dan simpan sebagai `public/markers/targets.mind`.
+
+Pedoman gambar marker yang baik: banyak detail/sudut, kontras tinggi, tidak simetris, tidak berpola berulang, tidak didominasi area polos. Cetak di kertas matte (tidak mengilap).
+
+Konfigurasi tambahan per organ di `assets.ar`: `scale`, `position` (offset di atas marker), `rotation` (radian). Pengaturan global (`maxTrack`, filter anti-getar) ada di `AR_CONFIG` pada `src/config/assets.js`.
+
+## Menambahkan audio narator
+
+Narator membaca materi yang sama dengan teks di layar. Struktur file:
+
+```
+public/audio/<organ>/<trackId>.mp3     ← rekaman narator
+public/audio/<organ>/<trackId>.vtt     ← (opsional) subtitle tersinkron WebVTT
+```
+
+`trackId` yang tersedia untuk setiap organ:
+
+| trackId | Isi |
+|---|---|
+| `overview` | Penjelasan umum (pengertian + lokasi) |
+| `structure` | Struktur anatomi |
+| `function` | Fungsi |
+| `how-it-works` | Cara kerja / mekanisme |
+| `diseases` | Gangguan & penyakit |
+| `part-<hotspotId>` | Penjelasan tiap bagian organ, mis. `part-left-ventricle` (lihat `id` hotspot di file organ) |
+
+Contoh: `public/audio/heart/overview.mp3`, `public/audio/heart/part-aorta.mp3`.
+
+Perilaku:
+
+- Jika file `.mp3` ada → diputar sebagai **rekaman narator** (badge hijau).
+- Jika tidak ada → **fallback Web Speech API** (`id-ID`), dibacakan per kalimat agar subtitle sinkron (badge kuning).
+- Subtitle: dari file `.vtt` jika ada; jika tidak, diestimasi proporsional terhadap panjang kalimat.
+- Kecepatan 0.75x / 1x / 1.25x berlaku untuk kedua mode.
+
+Teks naskah untuk perekaman dapat diambil dari tombol *Tampilkan transkrip lengkap* pada panel narator, atau dari `src/data/narration.js`.
+
+## Status aset saat ini
+
+| Aset | Status |
+|---|---|
+| Konten 8 organ, hotspot, kuis, perbandingan | ✅ Tersedia |
+| Marker AR (`targets.mind` + 8 gambar) | ✅ Tersedia (dibuat oleh `npm run markers`) |
+| Model GLB organ | ❌ **Belum tersedia** → viewer & AR menampilkan placeholder skematis berlabel |
+| Rekaman audio narator | ❌ **Belum tersedia** → fallback Web Speech API |
+
+Status aktual juga dapat dicek di halaman **About → Status aset** yang memeriksa file di server secara langsung.
+
+## Deploy
+
+Aplikasi berupa SPA statis. Pastikan hosting:
+
+- memakai **HTTPS** (wajib untuk kamera),
+- mengarahkan semua rute ke `index.html` (SPA fallback). Contoh: Netlify `_redirects` → `/* /index.html 200`; Vercel `rewrites`.
+
+Jika di-deploy pada sub-path (mis. GitHub Pages `/anatomyverse/`), set `base` di `vite.config.js`; semua path aset sudah memakai `import.meta.env.BASE_URL`.
+
+## Catatan & keterbatasan
+
+- Konten disusun untuk **edukasi umum**, bukan diagnosis medis. Sebaiknya ditinjau reviewer medis sebelum digunakan secara formal.
+- Placeholder 3D dan ilustrasi SVG **bukan representasi anatomi yang akurat**; simulasi jantung/paru/ginjal adalah ilustrasi skematis yang diperlambat, bukan simulasi fisiologis.
+- MindAR (± 1,3 MB, termasuk TensorFlow.js) hanya diunduh saat pengguna menekan **Start AR**.
+- Progres, skor, dan badge disimpan di LocalStorage perangkat; menghapus data browser akan mereset progres.

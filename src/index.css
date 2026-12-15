@@ -1,0 +1,121 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-display: 'Sora Variable', 'Sora', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Manrope Variable', 'Manrope', ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink-950: #030816;
+  --color-ink-900: #050b1a;
+  --color-ink-850: #081127;
+  --color-ink-800: #0b1733;
+  --color-ink-700: #12224a;
+  --color-ink-600: #1c3163;
+  --color-ink-500: #2a4580;
+
+  --color-pulse-300: #7ee8fa;
+  --color-pulse-400: #22d3ee;
+  --color-pulse-500: #06b6d4;
+  --color-tealx-300: #5eead4;
+  --color-tealx-400: #2dd4bf;
+  --color-tealx-500: #14b8a6;
+
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-scan: scan 4.5s ease-in-out infinite;
+  --animate-spin-slow: spin 28s linear infinite;
+  --animate-fade-up: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pulse-ring: pulse-ring 2.2s ease-out infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes scan {
+    0% { transform: translateY(0%); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(560%); opacity: 0; }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(0.8); opacity: 0.9; }
+    100% { transform: scale(2.2); opacity: 0; }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-ink-900 font-sans text-slate-200 antialiased;
+    background-image:
+      radial-gradient(1200px 600px at 85% -10%, rgba(34, 211, 238, 0.10), transparent 60%),
+      radial-gradient(900px 500px at -10% 20%, rgba(20, 184, 166, 0.08), transparent 60%);
+    background-attachment: fixed;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display text-white;
+    letter-spacing: -0.02em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-pulse-400);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: rgba(34, 211, 238, 0.35);
+    color: white;
+  }
+}
+
+@layer components {
+  .container-av {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .glass {
+    @apply border border-white/10 bg-ink-800/60 backdrop-blur-xl;
+  }
+  .card-av {
+    @apply rounded-2xl border border-white/10 bg-gradient-to-b from-ink-800/80 to-ink-850/80 shadow-[0_10px_40px_-20px_rgba(0,0,0,0.8)];
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(34, 211, 238, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34, 211, 238, 0.06) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .text-gradient {
+    @apply bg-gradient-to-r from-pulse-300 via-pulse-400 to-tealx-400 bg-clip-text text-transparent;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full border border-pulse-400/25 bg-pulse-400/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-pulse-300;
+  }
+  .prose-av p {
+    @apply leading-relaxed text-slate-300;
+  }
+  .prose-av p + p {
+    @apply mt-3;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* Kontainer MindAR: video & canvas menutupi area secara penuh */
+.ar-stage video,
+.ar-stage canvas {
+  position: absolute !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
