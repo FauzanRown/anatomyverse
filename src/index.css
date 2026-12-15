@@ -129,3 +129,43 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ---- Sinar hologram di hero (HeroBeams.jsx) ---- */
+.holo-cone {
+  /* berkas dari platform (bawah, sempit) melebar & memudar ke atas */
+  clip-path: polygon(0 0, 100% 0, 78% 100%, 22% 100%);
+  background: linear-gradient(to top, rgba(34, 211, 238, 0.28), rgba(34, 211, 238, 0.09) 40%, transparent 78%);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 25%, #000 75%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 25%, #000 75%, transparent);
+  filter: blur(4px);
+  animation: holo-flicker 6s ease-in-out infinite;
+}
+.holo-ray {
+  background: linear-gradient(to top, transparent, rgba(103, 232, 249, 0.55) 30%, rgba(103, 232, 249, 0.15) 70%, transparent);
+  animation: holo-ray 4.5s ease-in-out infinite;
+}
+.holo-particle {
+  background: #a5f3fc;
+  box-shadow: 0 0 6px 2px rgba(34, 211, 238, 0.7);
+  animation: holo-rise linear infinite;
+  opacity: 0;
+}
+@keyframes holo-flicker {
+  0%, 100% { opacity: 0.85; }
+  45% { opacity: 1; }
+  50% { opacity: 0.7; }
+  55% { opacity: 1; }
+}
+@keyframes holo-ray {
+  0%, 100% { opacity: 0.15; transform: scaleY(0.85); }
+  50% { opacity: 0.9; transform: scaleY(1); }
+}
+@keyframes holo-rise {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  15% { opacity: 0.9; }
+  80% { opacity: 0.6; }
+  100% { transform: translateY(var(--rise, -340px)) scale(1); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .holo-particle { display: none; }
+}

@@ -4,6 +4,7 @@ import { ArrowRight, Hand, Loader2, ScanLine } from 'lucide-react';
 import { ORGANS } from '../../data/organs/index.js';
 import { assetUrl } from '../../config/assets.js';
 import { cn } from '../../utils/text.js';
+import HeroBeams from './HeroBeams.jsx';
 
 /** Tunda pemuatan Three.js sampai halaman selesai tampil (dan browser sedang senggang). */
 function whenIdle(cb) {
@@ -80,6 +81,8 @@ export default function HeroModel() {
         <div className="absolute inset-x-[24%] bottom-[1%] h-[10%] rounded-[50%] border border-pulse-400/30 bg-pulse-400/[0.06] shadow-[0_0_60px_-10px_rgba(34,211,238,0.5)]" aria-hidden="true" />
         <div className="absolute inset-x-[31%] bottom-[3%] h-[6%] rounded-[50%] border border-pulse-400/20" aria-hidden="true" />
         <div className="absolute inset-0 rounded-full blur-3xl" style={{ background: `radial-gradient(45% 45% at 50% 50%, ${organ.accent}30, transparent 70%)` }} aria-hidden="true" />
+
+        <HeroBeams />
 
         {/* gambar render: tampil seketika & menjadi cadangan bila WebGL tidak tersedia */}
         <img
