@@ -9,7 +9,7 @@ export default function Footer() {
         <div>
           <Logo />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
-            Platform edukasi anatomi tubuh manusia berbasis 3D dan WebAR. Tanpa login, langsung belajar dari browser.
+            Platform edukasi anatomi tubuh manusia berbasis 3D dan WebAR.
           </p>
           <p className="mt-4 max-w-sm text-xs leading-relaxed text-slate-500">
             Konten bersifat edukatif dan tidak menggantikan diagnosis, saran, atau pengobatan dari tenaga kesehatan.
@@ -37,7 +37,6 @@ export default function Footer() {
       <div className="border-t border-white/5">
         <div className="container-av flex flex-col items-center justify-between gap-2 py-5 text-xs text-slate-500 sm:flex-row">
           <p>© {new Date().getFullYear()} AnatomyVerse. Proyek edukasi.</p>
-          <p>Dibangun dengan React, Three.js & MindAR.</p>
         </div>
       </div>
     </footer>

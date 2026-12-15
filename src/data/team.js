@@ -8,7 +8,7 @@ export const TEAM = [
 ];
 
 export const PROJECT_INFO = {
-  institution: '[Nama Institusi / Program Studi]',
+  institution: '[Universitas Ahmad Dahlan / Program Studi Informatika]',
   contact: '[email@contoh.ac.id]',
   advisor: '[Nama Dosen Pembimbing / Reviewer Medis]',
 };
