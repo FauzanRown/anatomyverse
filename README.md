@@ -25,7 +25,7 @@ Platform edukasi anatomi tubuh manusia berbasis **3D dan WebAR**. Tanpa login da
 
 | Halaman | Rute | Isi |
 |---|---|---|
-| Landing page | `/` | Hero dengan ilustrasi tubuh interaktif (klik organ), pengenalan, daftar organ, keunggulan, How It Works (`/#how-it-works`), CTA, footer |
+| Landing page | `/` | Hero dengan **pratinjau model 3D asli** (seret untuk memutar, pilih organ; Three.js dimuat setelah halaman tampil, gambar render sebagai pengganti sementara), bagian **Kartu AR** (contoh kartu, unduh PDF, QR untuk mencoba dari HP), pengenalan, daftar organ, keunggulan, How It Works (`/#how-it-works`), CTA, footer |
 | Anatomy Explorer | `/explore` | 8 kartu organ, pencarian (nama ID/EN/Latin & nama bagian), filter kategori, empty state |
 | Detail organ / 3D Explorer | `/organ/:id` | Viewer Three.js (OrbitControls, reset kamera, zoom, rotasi otomatis), hotspot bernomor yang **menyorot bagian organ** saat diklik, **mode transparan** (struktur dalam terlihat) dan **mode potongan** (depan/samping/atas), panel informasi, tab *Anatomy Structure / Function / How It Works / Diseases*, **animasi ilustratif pada model asli** (jantung berdenyut, paru mengembang — Play/Pause/Reset, label tahap), Voice Narrator, fakta, referensi, simulasi |
 | AR Scanner | `/ar`, `/ar/:id` | MindAR + Three.js, izin kamera setelah tombol **Start AR**, status *searching/detected/lost*, **label bagian organ yang mengikuti model** (ketuk untuk menyorot & melihat fungsi), mode transparan, kontrol ukuran/rotasi/kemiringan, stop kamera, pemeriksaan prasyarat & aset |

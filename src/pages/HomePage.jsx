@@ -1,7 +1,8 @@
 import { ArrowRight, AudioLines, Box, CheckCircle2, Hand, Layers3, MousePointerClick, ScanLine, Smartphone, Sparkles } from 'lucide-react';
 import Button from '../components/ui/Button.jsx';
 import SectionHeading from '../components/ui/SectionHeading.jsx';
-import HeroBody from '../components/illustrations/HeroBody.jsx';
+import HeroModel from '../features/anatomy/HeroModel.jsx';
+import MarkerCardsPromo from '../features/ar-scanner/MarkerCardsPromo.jsx';
 import OrganCard from '../features/anatomy/OrganCard.jsx';
 import { ORGANS } from '../data/organs/index.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
@@ -31,7 +32,7 @@ export default function HomePage() {
       {/* HERO */}
       <section className="relative overflow-hidden" aria-labelledby="hero-title">
         <div className="grid-bg pointer-events-none absolute inset-0 [mask-image:radial-gradient(70%_60%_at_50%_40%,black,transparent)]" aria-hidden="true" />
-        <div className="container-av relative grid items-center gap-10 pb-16 pt-10 lg:grid-cols-[1.1fr_0.9fr] lg:pb-24 lg:pt-16">
+        <div className="container-av relative grid grid-cols-1 items-center gap-10 pb-16 pt-10 lg:grid-cols-[1.1fr_0.9fr] lg:pb-24 lg:pt-16">
           <div className="animate-fade-up">
             <span className="eyebrow">
               <span className="h-1.5 w-1.5 rounded-full bg-pulse-400 shadow-[0_0_10px_#22d3ee]" /> WebAR · 3D · Edukasi Anatomi
@@ -65,7 +66,7 @@ export default function HomePage() {
           </div>
           <div className="relative">
             <div className="absolute inset-0 -z-10 rounded-full bg-pulse-400/10 blur-3xl" aria-hidden="true" />
-            <HeroBody />
+            <HeroModel />
           </div>
         </div>
       </section>
@@ -153,6 +154,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <MarkerCardsPromo />
 
       {/* CTA */}
       <section className="container-av py-16" aria-labelledby="cta-title">

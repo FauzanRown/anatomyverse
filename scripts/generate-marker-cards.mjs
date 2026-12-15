@@ -16,10 +16,13 @@
  */
 import { stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import sharp from 'sharp';
 import { ROOT, startRenderer } from './lib/browser.mjs';
 
 const DEFAULT_URL = 'https://anatomyverse-3d-ar.vercel.app';
 const OUT = resolve(ROOT, 'public/markers/anatomyverse-marker-cards.pdf');
+// gambar pratinjau kartu pertama untuk halaman Home
+const PREVIEW = resolve(ROOT, 'public/images/marker-card-preview.webp');
 
 const args = process.argv.slice(2);
 const urlIdx = args.indexOf('--url');
@@ -32,14 +35,20 @@ if (!/^https:\/\//.test(BASE_URL)) {
 // Desain kartu: scripts/markers/cards.js (HTML), dicetak ke PDF oleh Chromium.
 const { base, browser, close } = await startRenderer();
 try {
-  const page = await browser.newPage();
+  const page = await browser.newPage({ deviceScaleFactor: 2 });
   page.on('pageerror', (e) => console.error(e.message));
   await page.goto(`${base}scripts/markers/cards.html?url=${encodeURIComponent(BASE_URL)}`);
   await page.waitForFunction(() => window.__done, null, { timeout: 60000 });
+  await page.setViewportSize({ width: 900, height: 1300 });
+  await page.addStyleTag({ content: 'html,body,section{background:transparent!important}' });
+  const shot = await page.locator('article').first().screenshot({ omitBackground: true, scale: 'device' });
+  await sharp(shot).resize({ width: 1100, withoutEnlargement: true }).webp({ quality: 86 }).toFile(PREVIEW);
+  await page.addStyleTag({ content: 'section{background:#fff!important}' });
   await page.emulateMedia({ media: 'print' });
   await page.pdf({ path: OUT, format: 'A4', printBackground: true, preferCSSPageSize: true });
 } finally {
   await close();
 }
 const { size } = await stat(OUT);
+console.log(`✔ ${PREVIEW.replace(ROOT + '/', '')}`);
 console.log(`✔ ${OUT.replace(ROOT + '/', '')} (${(size / 1024).toFixed(0)} KB, URL dasar: ${BASE_URL})`);
