@@ -169,3 +169,53 @@
 @media (prefers-reduced-motion: reduce) {
   .holo-particle { display: none; }
 }
+
+/* ---- Bingkai bercahaya: sinar berputar di sepanjang border (MarkerCardsPromo) ---- */
+@property --glow-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+.glow-frame {
+  position: relative;
+  border-radius: 1rem;
+  isolation: isolate;
+}
+.glow-frame::before,
+.glow-frame::after {
+  content: '';
+  position: absolute;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--glow-angle),
+    transparent 0deg,
+    rgba(34, 211, 238, 0.95) 50deg,
+    rgba(45, 212, 191, 0.9) 80deg,
+    transparent 130deg,
+    transparent 180deg,
+    rgba(34, 211, 238, 0.95) 230deg,
+    rgba(45, 212, 191, 0.9) 260deg,
+    transparent 310deg
+  );
+  animation: glow-spin 7s linear infinite;
+}
+/* garis sinar tipis tepat di border */
+.glow-frame::before {
+  inset: 0;
+  padding: 1.5px;
+  z-index: 2;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* pendaran cahaya di luar border */
+.glow-frame::after {
+  inset: -3px;
+  z-index: -1;
+  filter: blur(18px);
+  opacity: 0.55;
+}
+@keyframes glow-spin {
+  to { --glow-angle: 360deg; }
+}

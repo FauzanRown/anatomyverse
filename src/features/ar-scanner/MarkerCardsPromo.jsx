@@ -25,6 +25,7 @@ export default function MarkerCardsPromo() {
 
   return (
     <section className="container-av py-16" aria-labelledby="cards-title">
+      <div className="glow-frame">
       <div className="card-av relative overflow-hidden p-6 sm:p-10">
         <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-tealx-400/10 blur-3xl" aria-hidden="true" />
         <div className="relative grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
@@ -87,6 +88,7 @@ export default function MarkerCardsPromo() {
             </div>
           </div>
         </div>
+      </div>
       </div>
     </section>
   );
