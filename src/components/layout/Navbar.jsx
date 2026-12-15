@@ -8,7 +8,7 @@ import { cn } from '../../utils/text.js';
 
 function linkClass({ isActive }) {
   return cn(
-    'relative rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+    'relative whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors',
     isActive ? 'text-white' : 'text-slate-400 hover:text-white',
   );
 }
@@ -81,7 +81,7 @@ export default function Navbar() {
       </a>
       <nav className="container-av flex h-16 items-center justify-between gap-4" aria-label="Navigasi utama">
         <Logo />
-        <div className="hidden items-center gap-1 lg:flex">{NAV_LINKS.map((l) => renderLink(l))}</div>
+        <div className="hidden items-center gap-1 xl:flex">{NAV_LINKS.map((l) => renderLink(l))}</div>
         <div className="flex items-center gap-2">
           <div className="hidden sm:block">
             <Button to="/ar" size="sm" icon={ScanLine}>
@@ -90,7 +90,7 @@ export default function Navbar() {
           </div>
           <button
             type="button"
-            className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-white lg:hidden"
+            className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-white xl:hidden"
             aria-label={open ? 'Tutup menu' : 'Buka menu'}
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -102,7 +102,7 @@ export default function Navbar() {
       </nav>
 
       {open && (
-        <div id="mobile-menu" className="fixed inset-x-0 bottom-0 top-16 z-40 bg-ink-950/95 backdrop-blur-xl lg:hidden animate-fade-up">
+        <div id="mobile-menu" className="fixed inset-x-0 bottom-0 top-16 z-40 bg-ink-950/95 backdrop-blur-xl xl:hidden animate-fade-up">
           <div className="container-av flex flex-col gap-1 py-6">
             {NAV_LINKS.map((l) => renderLink(l, true))}
             <Button to="/ar" icon={ScanLine} className="mt-4 w-full">

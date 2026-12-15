@@ -27,10 +27,11 @@ Platform edukasi anatomi tubuh manusia berbasis **3D dan WebAR**. Tanpa login da
 |---|---|---|
 | Landing page | `/` | Hero dengan ilustrasi tubuh interaktif (klik organ), pengenalan, daftar organ, keunggulan, How It Works (`/#how-it-works`), CTA, footer |
 | Anatomy Explorer | `/explore` | 8 kartu organ, pencarian (nama ID/EN/Latin & nama bagian), filter kategori, empty state |
-| Detail organ / 3D Explorer | `/organ/:id` | Viewer Three.js (OrbitControls, reset kamera, zoom, rotasi otomatis), hotspot bernomor yang **menyorot bagian organ** saat diklik, **mode transparan** (struktur dalam terlihat) dan **mode potongan** (depan/samping/atas), panel informasi, tab *Anatomy Structure / Function / How It Works / Diseases*, Voice Narrator, fakta, referensi, simulasi |
+| Detail organ / 3D Explorer | `/organ/:id` | Viewer Three.js (OrbitControls, reset kamera, zoom, rotasi otomatis), hotspot bernomor yang **menyorot bagian organ** saat diklik, **mode transparan** (struktur dalam terlihat) dan **mode potongan** (depan/samping/atas), panel informasi, tab *Anatomy Structure / Function / How It Works / Diseases*, **animasi ilustratif pada model asli** (jantung berdenyut, paru mengembang — Play/Pause/Reset, label tahap), Voice Narrator, fakta, referensi, simulasi |
 | AR Scanner | `/ar`, `/ar/:id` | MindAR + Three.js, izin kamera setelah tombol **Start AR**, status *searching/detected/lost*, **label bagian organ yang mengikuti model** (ketuk untuk menyorot & melihat fungsi), mode transparan, kontrol ukuran/rotasi/kemiringan, stop kamera, pemeriksaan prasyarat & aset |
 | Healthy vs Unhealthy | `/compare?organ=id` | Perbandingan visual konseptual, perubahan struktur, faktor risiko, pencegahan, disclaimer medis |
 | Quiz | `/quiz` | Pilihan ganda per organ, *Tebak Bagian Organ*, feedback langsung, progress bar, skor akhir, pembahasan, badge, riwayat (LocalStorage) |
+| Glosarium | `/glossary?organ=id` | 136 istilah medis Indonesia / Inggris / Latin, pencarian lintas bahasa (tanpa peduli aksen), filter kategori & organ, indeks huruf, tautan ke organ terkait |
 | About & Guide | `/about` | Tentang & tujuan, panduan AR, persyaratan perangkat, **tabel status aset**, referensi, tim (placeholder) |
 
 Sifat penting:
@@ -113,6 +114,7 @@ Tidak ada panel admin pada tahap ini; seluruh konten dipisahkan dalam file data 
   - `simulation` — `'heart' | 'lungs' | 'kidneys' | null`
   - `comparison` — data Healthy vs Unhealthy (kondisi, teks, perubahan struktur, faktor risiko, pencegahan, penanda visual)
 - **`src/data/quiz.js`** — soal pilihan ganda per organ (`answer` = indeks opsi benar). Mode *Tebak Bagian Organ* dibuat otomatis dari data hotspot.
+- **`src/data/glossary.js`** — glosarium: `T(istilah, inggris, latin, kategori, [organ], definisi)`.
 - **`src/data/team.js`** — nama tim, institusi, kontak.
 
 Untuk menambah organ baru: buat file baru di `src/data/organs/`, daftarkan di `src/data/organs/index.js`, tambahkan soal di `quiz.js`, dan (opsional) bentuk ilustrasi di `src/components/illustrations/OrganIllustration.jsx` serta placeholder 3D di `src/features/anatomy/three/placeholderModels.js`.
@@ -171,6 +173,10 @@ seperti katup jantung, otot papilaris, duktus pankreatikus, struktur dalam otak)
 jantung yang menyatu dalam satu mesh dinding jantung) tidak disorot; aplikasi menjelaskan hal ini dan tetap menandai
 lokasinya dengan titik hotspot. Logika tampilannya ada di `src/features/anatomy/three/modelLook.js` dan dipakai
 bersama oleh viewer 3D dan AR.
+
+### Animasi ilustratif (jantung & paru-paru)
+
+`src/features/anatomy/three/organMotion.js` menggerakkan model GLB asli dengan transformasi sederhana: jantung mengecil-membesar dengan siklus 1,2 detik (sistol atrium → sistol ventrikel → diastol), paru-paru mengembang-mengempis dengan siklus 5 detik (inspirasi → ekspirasi; trakea diam). Tampil di viewer 3D dengan label **"Ilustrasi · bukan simulasi fisiologis"** — bentuk & besar gerakan dibesar-besarkan agar terlihat, bukan hasil pengukuran. Organ lain belum punya animasi; tambahkan entri baru di `MOTIONS` pada file tersebut.
 
 ### Mengganti dengan model lain
 

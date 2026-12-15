@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, BookOpen, ClipboardCheck, ExternalLink, GitCompareArrows, Lightbulb, ScanLine } from 'lucide-react';
+import { ArrowLeft, BookA, BookOpen, ClipboardCheck, ExternalLink, GitCompareArrows, Lightbulb, ScanLine } from 'lucide-react';
 import { getOrgan, ORGANS } from '../data/organs/index.js';
 import { resolveReferences } from '../data/references.js';
 import { buildHotspotTrack, buildNarrationTracks } from '../data/narration.js';
@@ -71,6 +71,9 @@ function OrganDetail({ organ }) {
         <div className="flex flex-wrap gap-2">
           <Button to={`/ar/${organ.id}`} icon={ScanLine}>
             Masuk AR Scanner
+          </Button>
+          <Button to={`/glossary?organ=${organ.id}`} variant="secondary" icon={BookA}>
+            Glosarium
           </Button>
           <Button to={`/quiz?organ=${organ.id}`} variant="secondary" icon={ClipboardCheck}>
             Kuis {organ.name}

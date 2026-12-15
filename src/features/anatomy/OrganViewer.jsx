@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Crosshair, Eye, EyeOff, Info, Layers, Pause, Play, RefreshCw, RotateCcw, Rotate3d, Scissors, SkipBack, ZoomIn, ZoomOut } from 'lucide-react';
 import { disposeObject, loadOrganModel } from './three/loadOrganModel.js';
 import { applyLook, makeCutPlane, prepareModel, solidMeshes } from './three/modelLook.js';
+import { createOrganMotion } from './three/organMotion.js';
 import { hasWebGL } from '../../utils/device.js';
 import { cn } from '../../utils/text.js';
 import { Spinner } from '../../components/ui/States.jsx';
@@ -42,6 +43,9 @@ export default function OrganViewer({ organ, selectedHotspotId, onSelectHotspot,
   const [cutAmount, setCutAmount] = useState(0.5);
   const [hotspotParts, setHotspotParts] = useState({});
   const [hasInner, setHasInner] = useState(false);
+  const [motionInfo, setMotionInfo] = useState(null); // { title, tempo } bila organ punya animasi ilustratif
+  const [motionPlaying, setMotionPlaying] = useState(false);
+  const phaseRef = useRef(null);
   const debug = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('debug') === 'hotspots';
 
   useEffect(() => {
@@ -61,6 +65,8 @@ export default function OrganViewer({ organ, selectedHotspotId, onSelectHotspot,
     setAnimPlaying(false);
     setHotspotParts({});
     setHasInner(false);
+    setMotionInfo(null);
+    setMotionPlaying(false);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -113,7 +119,7 @@ export default function OrganViewer({ organ, selectedHotspotId, onSelectHotspot,
     controls.autoRotateSpeed = 1.2;
     controls.saveState();
 
-    const ctx = { renderer, scene, camera, controls, model: null, mixer: null, actions: [], meshes: [], solid: [], look: null, clip: null, frame: 0, raf: 0 };
+    const ctx = { renderer, scene, camera, controls, model: null, mixer: null, actions: [], meshes: [], solid: [], look: null, clip: null, motion: null, motionPlaying: false, motionTime: 0, frame: 0, raf: 0 };
     ctxRef.current = ctx;
 
     const resize = () => {
@@ -169,6 +175,11 @@ export default function OrganViewer({ organ, selectedHotspotId, onSelectHotspot,
       ctx.frame += 1;
       controls.update();
       if (ctx.mixer) ctx.mixer.update(dt);
+      if (ctx.motion && ctx.motionPlaying) {
+        ctx.motionTime += dt;
+        const phase = ctx.motion.update(ctx.motionTime);
+        if (phaseRef.current && phaseRef.current.textContent !== phase) phaseRef.current.textContent = phase;
+      }
       ring.rotation.z += dt * 0.15;
       renderer.render(scene, camera);
       updateHotspots();
@@ -192,6 +203,11 @@ export default function OrganViewer({ organ, selectedHotspotId, onSelectHotspot,
       ctx.solid = solidMeshes(ctx.look);
       setHotspotParts(res.hotspotParts ?? {});
       setHasInner(ctx.look.hasInner);
+      // animasi ilustratif hanya untuk model asli (bukan placeholder)
+      if (res.source === 'glb') {
+        ctx.motion = createOrganMotion(organ.id, res.object);
+        if (ctx.motion) setMotionInfo({ title: ctx.motion.title, tempo: ctx.motion.tempo });
+      }
       if (res.animations.length) {
         ctx.mixer = new THREE.AnimationMixer(res.clipsRoot || res.object);
         ctx.actions = res.animations.map((clip) => ctx.mixer.clipAction(clip));
@@ -284,6 +300,23 @@ export default function OrganViewer({ organ, selectedHotspotId, onSelectHotspot,
       });
       return !playing;
     });
+  }, []);
+
+  const toggleMotion = useCallback(() => {
+    const ctx = ctxRef.current;
+    if (!ctx?.motion) return;
+    ctx.motionPlaying = !ctx.motionPlaying;
+    setMotionPlaying(ctx.motionPlaying);
+  }, []);
+
+  const resetMotion = useCallback(() => {
+    const ctx = ctxRef.current;
+    if (!ctx?.motion) return;
+    ctx.motionPlaying = false;
+    ctx.motionTime = 0;
+    ctx.motion.reset();
+    if (phaseRef.current) phaseRef.current.textContent = 'Tekan Putar untuk memulai animasi.';
+    setMotionPlaying(false);
   }, []);
 
   const resetAnimation = useCallback(() => {
@@ -442,6 +475,12 @@ export default function OrganViewer({ organ, selectedHotspotId, onSelectHotspot,
 
       {/* toolbar */}
       <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-2">
+        {status === 'ready' && motionInfo && motionPlaying && (
+          <div className="pointer-events-none w-full rounded-xl border border-amber-300/25 bg-ink-950/85 px-3 py-1.5 text-center sm:mx-auto sm:max-w-md">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-200">Ilustrasi · bukan simulasi fisiologis</p>
+            <p ref={phaseRef} className="mt-0.5 text-[11px] leading-snug text-slate-100 sm:text-xs" />
+          </div>
+        )}
         <div className="glass flex items-center gap-1 rounded-xl p-1">
           <ToolButton onClick={resetCamera} label="Reset kamera" icon={RotateCcw} disabled={status !== 'ready'} />
           <ToolButton onClick={() => zoom(0.8)} label="Perbesar" icon={ZoomIn} disabled={status !== 'ready'} />
@@ -452,7 +491,15 @@ export default function OrganViewer({ organ, selectedHotspotId, onSelectHotspot,
           <ToolButton onClick={() => setXray((v) => !v)} label={xray ? 'Matikan mode transparan' : 'Mode transparan (lihat bagian dalam)'} icon={Layers} active={xray} disabled={status !== 'ready'} />
           <ToolButton onClick={() => setCut((v) => !v)} label={cut ? 'Matikan potongan' : 'Mode potongan'} icon={Scissors} active={cut} disabled={status !== 'ready'} />
         </div>
-        {clipCount > 0 ? (
+        {motionInfo ? (
+          <div className="glass flex items-center gap-1 rounded-xl p-1" aria-label={`Kontrol animasi ${motionInfo.title}`}>
+            <span className="px-2 text-xs text-slate-300">
+              {motionInfo.title} <span className="hidden text-slate-500 sm:inline">({motionInfo.tempo})</span>
+            </span>
+            <ToolButton onClick={toggleMotion} label={motionPlaying ? `Jeda animasi ${motionInfo.title.toLowerCase()}` : `Putar animasi ${motionInfo.title.toLowerCase()}`} icon={motionPlaying ? Pause : Play} active={motionPlaying} />
+            <ToolButton onClick={resetMotion} label="Reset animasi" icon={SkipBack} />
+          </div>
+        ) : clipCount > 0 ? (
           <div className="glass flex items-center gap-1 rounded-xl p-1" aria-label="Kontrol animasi model">
             <span className="px-2 text-xs text-slate-300">Animasi model</span>
             <ToolButton onClick={toggleAnimation} label={animPlaying ? 'Jeda animasi' : 'Putar animasi'} icon={animPlaying ? Pause : Play} active={animPlaying} />

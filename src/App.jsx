@@ -12,6 +12,7 @@ const OrganDetailPage = lazy(() => import('./pages/OrganDetailPage.jsx'));
 const ArScannerPage = lazy(() => import('./pages/ArScannerPage.jsx'));
 const ComparePage = lazy(() => import('./pages/ComparePage.jsx'));
 const QuizPage = lazy(() => import('./pages/QuizPage.jsx'));
+const GlossaryPage = lazy(() => import('./pages/GlossaryPage.jsx'));
 const AboutPage = lazy(() => import('./pages/AboutPage.jsx'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'));
 
@@ -30,6 +31,7 @@ export default function App() {
               <Route path="ar/:organId" element={<ArScannerPage />} />
               <Route path="compare" element={<ComparePage />} />
               <Route path="quiz" element={<QuizPage />} />
+              <Route path="glossary" element={<GlossaryPage />} />
               <Route path="about" element={<AboutPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>

@@ -20,6 +20,7 @@ export default function Footer() {
           <FooterLink to="/compare">Sehat vs Sakit</FooterLink>
           <FooterLink to="/quiz">Quiz & Badge</FooterLink>
           <FooterLink to="/ar">AR Scanner</FooterLink>
+          <FooterLink to="/glossary">Glosarium</FooterLink>
         </FooterCol>
         <FooterCol title="Organ">
           {ORGANS.slice(0, 4).map((o) => (
