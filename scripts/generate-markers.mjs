@@ -1,27 +1,127 @@
 /**
- * Membuat gambar marker AR berwarna untuk setiap organ lalu mengompilasinya menjadi
+ * Membuat gambar marker AR untuk setiap organ lalu mengompilasinya menjadi
  * public/markers/targets.mind menggunakan compiler offline MindAR.
  *
- *   npm run markers                      → render desain marker + kompilasi
+ *   npm run markers                      → marker standar hitam-putih (dipakai saat ini) + kompilasi
+ *   npm run markers -- --colorful        → marker berwarna bergambar (scripts/markers/marker.js, butuh Playwright)
  *   npm run markers -- --compile-only    → kompilasi gambar yang sudah ada (mis. marker buatan sendiri)
- *   npm run markers -- --render-only     → hanya render gambar (pratinjau desain)
+ *   npm run markers -- --render-only     → hanya buat gambar, tanpa kompilasi (pratinjau)
  *
- * Desain marker ada di scripts/markers/marker.js (HTML/SVG, dirender dengan Playwright):
- * render model 3D organ, pola warna-warni berkontras tinggi, label bagian, dan nama organ.
- * Membutuhkan gambar organ dari `npm run thumbs` dan Playwright (lihat scripts/lib/browser.mjs).
+ * Marker standar dibuat secara prosedural (pola acak ber-seed, kontras tinggi, tidak simetris)
+ * karena MindAR membutuhkan banyak titik fitur unik agar pelacakan stabil.
  * Urutan target di file .mind mengikuti `assets.ar.targetIndex` pada data organ.
  */
 import { mkdir, writeFile, access } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { loadImage } from 'canvas';
+import { createCanvas, loadImage } from 'canvas';
 import sharp from 'sharp';
 import { ORGANS, MARKER_MAP } from '../src/data/organs/index.js';
 import { ROOT, startRenderer } from './lib/browser.mjs';
 
 const PUBLIC = resolve(ROOT, 'public');
-const SIZE = 1024;
+const SIZE = 1024; // marker berwarna
+const PLAIN_SIZE = 768; // marker standar
+const colorful = process.argv.includes('--colorful');
 const compileOnly = process.argv.includes('--compile-only');
 const renderOnly = process.argv.includes('--render-only'); // pratinjau desain tanpa kompilasi
+
+function mulberry32(seed) {
+  let a = seed;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hashString(s) {
+  let h = 2166136261;
+  for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+
+function drawMarker(organ) {
+  const canvas = createCanvas(PLAIN_SIZE, PLAIN_SIZE);
+  const ctx = canvas.getContext('2d');
+  // desain dibuat pada kanvas 1024 lalu diskalakan ke SIZE
+  ctx.scale(PLAIN_SIZE / 1024, PLAIN_SIZE / 1024);
+  const rand = mulberry32(hashString(organ.assets.ar.markerId));
+  const ink = ['#050b1a', '#0b1733', '#12224a', '#1c3163'];
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, 1024, 1024);
+
+  // bingkai tebal
+  ctx.fillStyle = '#050b1a';
+  ctx.fillRect(0, 0, 1024, 56);
+  ctx.fillRect(0, 1024 - 56, 1024, 56);
+  ctx.fillRect(0, 0, 56, 1024);
+  ctx.fillRect(1024 - 56, 0, 56, 1024);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(80, 80, 1024 - 160, 1024 - 160);
+  ctx.clip();
+
+  // bentuk-bentuk acak berkontras tinggi
+  for (let i = 0; i < 140; i += 1) {
+    const x = 80 + rand() * (1024 - 160);
+    const y = 80 + rand() * (1024 - 160);
+    const r = 10 + rand() * 70;
+    ctx.fillStyle = rand() > 0.25 ? ink[Math.floor(rand() * ink.length)] : '#ffffff';
+    ctx.strokeStyle = ink[0];
+    ctx.lineWidth = 3 + rand() * 8;
+    const kind = rand();
+    ctx.beginPath();
+    if (kind < 0.35) {
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (kind < 0.7) {
+      const n = 3 + Math.floor(rand() * 4);
+      for (let k = 0; k < n; k += 1) {
+        const a = rand() * Math.PI * 2;
+        const rr = r * (0.5 + rand());
+        ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+      }
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + (rand() - 0.5) * 260, y + (rand() - 0.5) * 260);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+
+  // panel judul (asimetris)
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(80, 1024 - 250, 620, 150);
+  ctx.strokeStyle = '#050b1a';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(80, 1024 - 250, 620, 150);
+  ctx.fillStyle = '#050b1a';
+  ctx.font = 'bold 76px sans-serif';
+  ctx.fillText(organ.name.toUpperCase(), 110, 1024 - 160);
+  ctx.font = 'bold 34px sans-serif';
+  ctx.fillText(`${organ.englishName} · ANATOMYVERSE`, 112, 1024 - 118);
+
+  // penanda sudut kiri atas untuk orientasi
+  ctx.fillStyle = '#050b1a';
+  ctx.fillRect(80, 80, 120, 120);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(110, 110, 60, 60);
+  return canvas.toBuffer('image/png');
+}
+
+async function renderPlainMarkers() {
+  for (const organ of ORGANS) {
+    const out = resolve(PUBLIC, organ.assets.ar.markerImage.replace(/^\//, ''));
+    await writeFile(out, drawMarker(organ));
+    console.log(`✓ gambar marker: public${organ.assets.ar.markerImage}`);
+  }
+}
 
 async function renderMarkers() {
   const { base, browser, close } = await startRenderer();
@@ -55,7 +155,7 @@ async function main() {
   const imagesDir = resolve(PUBLIC, 'markers/images');
   await mkdir(imagesDir, { recursive: true });
 
-  if (!compileOnly) await renderMarkers();
+  if (!compileOnly) await (colorful ? renderMarkers() : renderPlainMarkers());
   if (renderOnly) return;
 
   // validasi indeks berurutan 0..n-1

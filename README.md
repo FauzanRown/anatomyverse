@@ -224,16 +224,19 @@ AR Scanner memakai **satu file gabungan** `public/markers/targets.mind` berisi s
 npm run markers
 ```
 
-Skrip merender 8 **marker berwarna** (desain di `scripts/markers/marker.js`: render model 3D organ, pola warna-warni,
-label bagian, nama organ) ke `public/markers/images/`, lalu mengompilasinya dengan compiler offline MindAR menjadi
-`public/markers/targets.mind` (± 3 menit). Perintah ini membutuhkan Playwright + Chromium
-(`npm i -g playwright && npx playwright install chromium`) dan gambar organ dari `npm run thumbs`.
-Untuk melihat desain tanpa mengompilasi: `npm run markers -- --render-only`.
+Skrip membuat 8 gambar marker **standar hitam-putih** (pola prosedural berkontras tinggi, dipakai saat ini) di
+`public/markers/images/`, lalu mengompilasinya dengan compiler offline MindAR menjadi `public/markers/targets.mind`
+(± 1–2 menit). Untuk melihat gambar tanpa mengompilasi: `npm run markers -- --render-only`.
+
+Tersedia juga desain **marker berwarna bergambar** (render organ 3D, pola warna-warni, label bagian):
+`npm run markers -- --colorful` (desain di `scripts/markers/marker.js`; butuh Playwright + gambar dari `npm run thumbs`).
+Setelah mengganti jenis marker, buat ulang PDF kartu (`npm run cards`) dan cetak ulang semua kartu — kartu lama tidak
+akan terdeteksi lagi.
 
 > **Penting saat mengubah desain marker:** setiap marker harus berbeda secara *struktur*, bukan hanya warna
-> (MindAR membaca gambar dalam abu-abu). Versi awal desain ini memakai tata letak yang sama untuk semua organ, dan
-> akibatnya semua kartu terbaca sebagai "Jantung". Karena itu posisi lingkaran organ, pita nama, logo, nomor, dan
-> label di `marker.js` diacak per organ. Setelah mengubah desain, uji setiap kartu: organ yang terdeteksi harus sesuai.
+> (MindAR membaca gambar dalam abu-abu). Desain berwarna versi awal memakai tata letak yang sama untuk semua organ,
+> dan akibatnya semua kartu terbaca sebagai "Jantung". Karena itu tata letak di `marker.js` diacak per organ. Setelah
+> mengubah desain, uji setiap kartu: organ yang terdeteksi harus sesuai.
 
 Ingin memakai gambar marker sendiri? Ganti file PNG di `public/markers/images/` (nama tetap sama), lalu:
 
@@ -244,7 +247,7 @@ npm run markers -- --compile-only
 ### Kartu marker siap cetak (PDF + QR code)
 
 `public/markers/anatomyverse-marker-cards.pdf` berisi 8 kartu berwarna (A4, 2 kartu per halaman). Setiap kartu memuat
-gambar marker, nama organ, fakta menarik, langkah penggunaan, dan **QR code** yang langsung membuka `/ar/<organ>` di
+gambar marker standar, nama organ, fakta menarik, langkah penggunaan, dan **QR code** yang langsung membuka `/ar/<organ>` di
 website. PDF dapat diunduh dari halaman **AR Scanner**. Desainnya ada di `scripts/markers/cards.js` dan dicetak ke PDF
 oleh Chromium (membutuhkan Playwright, sama seperti `npm run markers`).
 
@@ -303,7 +306,7 @@ Teks naskah untuk perekaman dapat diambil dari tombol *Tampilkan transkrip lengk
 | Aset | Status |
 |---|---|
 | Konten 8 organ, hotspot, kuis, perbandingan | ✅ Tersedia |
-| Marker AR berwarna (`targets.mind` + 8 gambar) | ✅ Tersedia (dibuat oleh `npm run markers`) |
+| Marker AR standar (`targets.mind` + 8 gambar) | ✅ Tersedia (dibuat oleh `npm run markers`) |
 | Kartu marker PDF + QR code | ✅ Tersedia (dibuat oleh `npm run cards`) |
 | Model GLB organ (8) | ✅ Tersedia — dari BodyParts3D (CC BY-SA 2.1 JP), dibuat oleh `npm run models` |
 | Rekaman audio narator | ❌ **Belum tersedia** → fallback Web Speech API |
