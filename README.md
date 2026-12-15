@@ -298,7 +298,6 @@ Teks naskah untuk perekaman dapat diambil dari tombol *Tampilkan transkrip lengk
 | Model GLB organ (8) | ✅ Tersedia — dari BodyParts3D (CC BY-SA 2.1 JP), dibuat oleh `npm run models` |
 | Rekaman audio narator | ❌ **Belum tersedia** → fallback Web Speech API |
 
-Status aktual juga dapat dicek di halaman **About → Status aset** yang memeriksa file di server secara langsung.
 
 ## Deploy
 
