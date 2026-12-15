@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Hand, Loader2 } from 'lucide-react';
+import { ArrowRight, Hand, Loader2, ScanLine } from 'lucide-react';
 import { ORGANS } from '../../data/organs/index.js';
 import { organThumbnail } from '../../config/assets.js';
 import { cn } from '../../utils/text.js';
@@ -101,14 +101,19 @@ export default function HeroModel() {
       </div>
 
       <figcaption className="mt-2 flex flex-col items-center gap-3">
-        <div className="flex items-baseline gap-2">
+        <div className="flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1">
           <span className="font-display text-xl font-semibold text-white">{organ.name}</span>
           <span className="text-sm text-slate-400">({organ.englishName})</span>
-          <Link to={`/organ/${organ.id}`} className="ml-2 inline-flex items-center gap-1 text-sm font-semibold text-pulse-300 hover:text-white">
-            Jelajahi <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
+          <span className="ml-1 flex items-center gap-3">
+            <Link to={`/organ/${organ.id}`} className="inline-flex items-center gap-1 text-sm font-semibold text-pulse-300 hover:text-white">
+              Explore 3D <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+            <Link to={`/ar/${organ.id}`} className="inline-flex items-center gap-1 text-sm font-semibold text-slate-300 hover:text-white">
+              <ScanLine className="h-3.5 w-3.5" aria-hidden="true" /> Scan AR
+            </Link>
+          </span>
         </div>
-        <div className="no-scrollbar -mx-4 flex max-w-full gap-1.5 overflow-x-auto px-4" role="group" aria-label="Pilih organ untuk pratinjau 3D">
+        <div className="no-scrollbar -mx-4 flex max-w-full gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0" role="group" aria-label="Pilih organ untuk pratinjau 3D">
           {ORGANS.map((o) => (
             <button
               key={o.id}

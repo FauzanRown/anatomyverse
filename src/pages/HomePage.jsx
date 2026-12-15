@@ -1,21 +1,13 @@
-import { ArrowRight, AudioLines, Box, CheckCircle2, Hand, Layers3, MousePointerClick, ScanLine, Smartphone, Sparkles } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Hand, Layers3, MousePointerClick, ScanLine, Smartphone } from 'lucide-react';
 import Button from '../components/ui/Button.jsx';
 import SectionHeading from '../components/ui/SectionHeading.jsx';
 import HeroModel from '../features/anatomy/HeroModel.jsx';
 import MarkerCardsPromo from '../features/ar-scanner/MarkerCardsPromo.jsx';
-import OrganCard from '../features/anatomy/OrganCard.jsx';
+import LearningShowcase from '../features/home/LearningShowcase.jsx';
 import { ORGANS } from '../data/organs/index.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
-import { useProgress } from '../hooks/useProgress.js';
 
 const TOTAL_HOTSPOTS = ORGANS.reduce((n, o) => n + o.hotspots.length, 0);
-
-const FEATURES = [
-  { icon: Box, title: '3D Exploration', text: 'Putar, perbesar, dan geser model organ dengan OrbitControls. Klik hotspot untuk mengenal nama dan fungsi setiap bagian.' },
-  { icon: ScanLine, title: 'AR Experience', text: 'Arahkan kamera ke marker cetak dan lihat organ muncul di atas meja Anda melalui WebAR — tanpa instal aplikasi.' },
-  { icon: AudioLines, title: 'Audio Narration', text: 'Narator membacakan materi dengan subtitle yang mengikuti, pilihan kecepatan, dan transkrip lengkap.' },
-  { icon: Sparkles, title: 'Interactive Learning', text: 'Simulasi ilustratif, perbandingan organ sehat vs sakit, kuis, dan badge pencapaian yang tersimpan di perangkat.' },
-];
 
 const STEPS = [
   { icon: MousePointerClick, title: 'Pilih organ', text: 'Buka Explore Anatomy dan pilih organ yang ingin dipelajari — jantung, paru-paru, ginjal, dan lainnya.' },
@@ -25,7 +17,6 @@ const STEPS = [
 
 export default function HomePage() {
   useDocumentTitle(null);
-  const progress = useProgress();
 
   return (
     <>
@@ -95,36 +86,21 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ORGANS */}
-      <section className="container-av py-16" aria-labelledby="organs-title">
+      {/* CARA BELAJAR */}
+      <section className="container-av py-16" aria-labelledby="learn-title">
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
-          <SectionHeading align="left" eyebrow="Daftar organ" title="Delapan organ, satu semesta anatomi" id="organs-title" description="Mulai dari organ mana pun. Setiap organ memiliki viewer 3D, hotspot, narasi, dan kuis." />
+          <SectionHeading
+            align="left"
+            eyebrow="Cara belajar"
+            title="Satu organ, banyak cara belajar"
+            id="learn-title"
+            description="Visual, spasial, auditori, dan praktik — setiap fitur saling melengkapi. Coba langsung dari sini."
+          />
           <Button to="/explore" variant="secondary" iconRight={ArrowRight}>
-            Lihat semua
+            Lihat {ORGANS.length} organ
           </Button>
         </div>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {ORGANS.map((o) => (
-            <OrganCard key={o.id} organ={o} compact visited={progress.visitedOrgans.includes(o.id)} />
-          ))}
-        </div>
-      </section>
-
-      {/* FEATURES */}
-      <section className="container-av py-16" aria-labelledby="features-title">
-        <SectionHeading eyebrow="Keunggulan" title="Dirancang untuk belajar yang aktif" id="features-title" description="Empat cara belajar yang saling melengkapi — visual, spasial, auditori, dan praktik." />
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURES.map((f, i) => (
-            <article key={f.title} className="card-av group relative overflow-hidden p-6 transition-all hover:-translate-y-1 hover:border-pulse-400/30">
-              <span className="absolute right-5 top-5 font-display text-5xl font-bold text-white/[0.04]">0{i + 1}</span>
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-pulse-400/25 to-tealx-400/10 text-pulse-300 ring-1 ring-pulse-400/20">
-                <f.icon className="h-6 w-6" aria-hidden="true" />
-              </span>
-              <h3 className="mt-5 text-lg font-semibold">{f.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-400">{f.text}</p>
-            </article>
-          ))}
-        </div>
+        <LearningShowcase />
       </section>
 
       {/* HOW IT WORKS */}
