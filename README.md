@@ -204,6 +204,21 @@ Ingin memakai gambar marker sendiri? Ganti file PNG di `public/markers/images/` 
 npm run markers -- --compile-only
 ```
 
+### Kartu marker siap cetak (PDF + QR code)
+
+`public/markers/anatomyverse-marker-cards.pdf` berisi 8 kartu (A4, 2 kartu per halaman). Setiap kartu memuat
+gambar marker, nama organ, dan **QR code** yang langsung membuka `/ar/<organ>` di website. PDF dapat diunduh dari
+halaman **AR Scanner**.
+
+QR code memakai URL dasar `https://anatomyverse-3d-ar.vercel.app`. Jika website dipindah ke domain lain,
+buat ulang PDF-nya:
+
+```bash
+npm run cards -- --url https://domain-anda.app
+```
+
+Cetak dengan skala 100% di kertas tidak mengkilap.
+
 ### Opsi B — compiler online MindAR
 
 1. Buka *MindAR Image Target Compiler* (dokumentasi MindAR → Tools → Compile).
@@ -251,6 +266,7 @@ Teks naskah untuk perekaman dapat diambil dari tombol *Tampilkan transkrip lengk
 |---|---|
 | Konten 8 organ, hotspot, kuis, perbandingan | ✅ Tersedia |
 | Marker AR (`targets.mind` + 8 gambar) | ✅ Tersedia (dibuat oleh `npm run markers`) |
+| Kartu marker PDF + QR code | ✅ Tersedia (dibuat oleh `npm run cards`) |
 | Model GLB organ (8) | ✅ Tersedia — dari BodyParts3D (CC BY-SA 2.1 JP), dibuat oleh `npm run models` |
 | Rekaman audio narator | ❌ **Belum tersedia** → fallback Web Speech API |
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
-  AlertTriangle, ArrowLeft, Camera, CameraOff, CheckCircle2, CircleDashed, FileWarning, Info, Loader2, Maximize2, Minimize2,
+  AlertTriangle, ArrowLeft, Camera, CameraOff, CheckCircle2, CircleDashed, FileDown, FileWarning, Info, Loader2, Maximize2, Minimize2,
   Printer, RotateCcw, RotateCw, Rotate3d, ScanLine, Sun, Target, XCircle,
 } from 'lucide-react';
 import { AR_CONFIG, assetUrl } from '../config/assets.js';
@@ -31,6 +31,7 @@ export default function ArScannerPage() {
 
   const [support] = useState(() => getArSupport());
   const targetsStatus = useAssetStatus(assetUrl(AR_CONFIG.targetsFile));
+  const cardsStatus = useAssetStatus(assetUrl(AR_CONFIG.cardsFile));
   const selected = focusOrgan ?? ORGANS[0];
   const markerImageStatus = useAssetStatus(assetUrl(selected.assets.ar.markerImage));
   const modelStatus = useAssetStatus(assetUrl(selected.assets.model.src));
@@ -359,11 +360,23 @@ export default function ArScannerPage() {
                 </div>
               )}
             </div>
-            {markerImageStatus === 'available' && (
-              <a href={assetUrl(selected.assets.ar.markerImage)} download className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-pulse-300 hover:text-pulse-200">
-                <Printer className="h-4 w-4" aria-hidden="true" /> Unduh marker untuk dicetak
-              </a>
-            )}
+            <div className="mt-3 flex flex-col gap-2">
+              {cardsStatus === 'available' && (
+                <a href={assetUrl(AR_CONFIG.cardsFile)} download className="inline-flex items-center gap-1.5 text-sm font-semibold text-pulse-300 hover:text-pulse-200">
+                  <FileDown className="h-4 w-4" aria-hidden="true" /> Unduh kartu marker 8 organ (PDF, A4)
+                </a>
+              )}
+              {markerImageStatus === 'available' && (
+                <a href={assetUrl(selected.assets.ar.markerImage)} download className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-300 hover:text-white">
+                  <Printer className="h-4 w-4" aria-hidden="true" /> Unduh gambar marker {selected.name} saja (PNG)
+                </a>
+              )}
+              {cardsStatus === 'available' && (
+                <p className="text-xs leading-relaxed text-slate-400">
+                  Setiap kartu berisi marker dan QR code yang langsung membuka AR organ tersebut. Cetak dengan skala 100%.
+                </p>
+              )}
+            </div>
             <label htmlFor="marker-organ" className="mt-4 block text-xs font-semibold uppercase tracking-wider text-slate-400">
               Lihat marker organ lain
             </label>

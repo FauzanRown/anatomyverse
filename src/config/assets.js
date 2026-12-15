@@ -27,6 +27,8 @@ export const MODEL_NORMALIZED_SIZE = 2.4;
 export const AR_CONFIG = {
   /** File .mind hasil kompilasi MindAR berisi SEMUA marker, urutannya = targetIndex. */
   targetsFile: '/markers/targets.mind',
+  /** PDF kartu marker siap cetak (dibuat oleh `npm run cards`). */
+  cardsFile: '/markers/anatomyverse-marker-cards.pdf',
   /** Jumlah marker yang dilacak bersamaan. */
   maxTrack: 1,
   /** Parameter filter MindAR untuk mengurangi getaran (jitter). */

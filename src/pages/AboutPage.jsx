@@ -18,7 +18,7 @@ const GOALS = [
 
 const AR_STEPS = [
   'Buka halaman AR Scanner dari menu atau tombol "Scan AR" pada kartu organ.',
-  'Unduh dan cetak gambar marker organ (atau tampilkan di layar perangkat lain).',
+  'Unduh dan cetak kartu marker (PDF di halaman AR Scanner), atau tampilkan gambar marker di layar perangkat lain.',
   'Tekan "Start AR", lalu izinkan akses kamera ketika browser meminta.',
   'Arahkan kamera belakang ke marker hingga status berubah menjadi "Terdeteksi".',
   'Atur ukuran, rotasi, dan kemiringan model menggunakan panel kontrol di bagian bawah.',
