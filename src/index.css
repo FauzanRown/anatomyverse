@@ -219,3 +219,22 @@
 @keyframes glow-spin {
   to { --glow-angle: 360deg; }
 }
+
+/* ---- Latar grid tipis untuk satu section (How It Works) ---- */
+.section-band {
+  position: relative;
+  isolation: isolate;
+}
+.section-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(103, 232, 249, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(103, 232, 249, 0.07) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: center;
+  -webkit-mask-image: radial-gradient(65% 70% at 50% 50%, #000 30%, transparent 80%);
+  mask-image: radial-gradient(65% 70% at 50% 50%, #000 30%, transparent 80%);
+}

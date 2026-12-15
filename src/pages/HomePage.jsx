@@ -104,7 +104,7 @@ export default function HomePage() {
       </section>
 
       {/* HOW IT WORKS */}
-      <section id="how-it-works" className="scroll-mt-20 py-16" aria-labelledby="how-title">
+      <section id="how-it-works" className="section-band scroll-mt-20 py-20" aria-labelledby="how-title">
         <div className="container-av">
           <SectionHeading eyebrow="How it works" title="Tiga langkah menuju AR" id="how-title" description="Siapkan marker sekali, lalu gunakan kapan saja." />
           <ol className="relative mt-14 grid gap-6 md:grid-cols-3">
