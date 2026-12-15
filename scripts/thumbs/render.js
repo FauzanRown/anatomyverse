@@ -8,6 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { prepareBody } from '/src/features/anatomy/three/bodyLook.js';
+import { applyCondition } from './conditions.js';
 
 const q = new URLSearchParams(location.search);
 const organ = q.get('organ');
@@ -16,6 +17,7 @@ const H = Number(q.get('h') || 600);
 const yaw = THREE.MathUtils.degToRad(Number(q.get('yaw') || 0));
 const pitch = THREE.MathUtils.degToRad(Number(q.get('pitch') || 8));
 const fit = Number(q.get('fit') || 0.86);
+const cond = q.get('cond') === '1';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(2);
@@ -80,6 +82,8 @@ loader.load(
     const pts = [];
     const b = new THREE.Box3().setFromObject(pivot);
     for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) pts.push(new THREE.Vector3(x, y, z));
+    // ilustrasi kondisi diterapkan SETELAH bingkai dihitung dari model sehat, supaya ukuran sebanding
+    if (cond) applyCondition(model, organ);
     let lo = 0.01, hi = 100;
     for (let i = 0; i < 40; i++) {
       const d = (lo + hi) / 2;

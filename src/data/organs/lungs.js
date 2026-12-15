@@ -96,6 +96,8 @@ export default {
     ],
     riskFactors: ['Merokok (faktor risiko utama)', 'Paparan asap rokok orang lain', 'Polusi udara dalam ruang (asap biomassa saat memasak) dan luar ruang', 'Paparan debu dan bahan kimia di tempat kerja', 'Defisiensi alfa-1 antitripsin (genetik)', 'Infeksi saluran napas berat berulang di masa kanak-kanak'],
     prevention: ['Tidak merokok atau berhenti merokok', 'Menghindari asap rokok orang lain', 'Menggunakan masker yang sesuai di lingkungan berdebu atau berpolusi', 'Ventilasi yang baik saat memasak', 'Vaksinasi sesuai anjuran tenaga kesehatan', 'Aktivitas fisik teratur'],
+    // keterangan gambar ilustrasi kondisi (public/images/conditions/lungs.webp)
+    visualNote: 'Bercak gelap menggambarkan endapan partikel asap; tonjolan pucat menggambarkan bula (kantong udara yang melebar); paru tampak sedikit mengembang (hiperinflasi).',
     visual: { marks: [{ type: 'spot', x: 62, y: 118, r: 8 }, { type: 'spot', x: 72, y: 150, r: 6 }, { type: 'spot', x: 140, y: 112, r: 7 }, { type: 'spot', x: 136, y: 150, r: 9 }, { type: 'spot', x: 56, y: 94, r: 5 }], tint: '#334155' },
   },
 };

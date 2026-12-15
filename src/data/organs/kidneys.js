@@ -95,6 +95,8 @@ export default {
     ],
     riskFactors: ['Diabetes melitus (penyebab tersering)', 'Hipertensi', 'Riwayat keluarga dengan penyakit ginjal', 'Obesitas', 'Merokok', 'Usia lanjut', 'Penggunaan obat antinyeri (OAINS) berlebihan jangka panjang'],
     prevention: ['Mengendalikan gula darah dan tekanan darah', 'Minum air secukupnya sesuai kebutuhan', 'Membatasi garam', 'Tidak menggunakan obat antinyeri jangka panjang tanpa anjuran tenaga kesehatan', 'Tidak merokok', 'Pemeriksaan kreatinin/eGFR dan albumin urine bila berisiko'],
+    // keterangan gambar ilustrasi kondisi (public/images/conditions/kidneys.webp)
+    visualNote: 'Ginjal tampak lebih kecil, permukaan bergranula, dan ada cekungan bekas parut — gambaran umum ginjal pada PGK lanjut.',
     visual: { shrink: 0.86, marks: [{ type: 'scar', x: 46, y: 82, r: 6 }, { type: 'scar', x: 42, y: 116, r: 5 }, { type: 'scar', x: 156, y: 86, r: 6 }, { type: 'scar', x: 158, y: 120, r: 5 }], tint: '#4c1d95' },
   },
 };

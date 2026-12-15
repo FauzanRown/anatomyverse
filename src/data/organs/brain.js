@@ -98,6 +98,8 @@ export default {
     ],
     riskFactors: ['Hipertensi (faktor risiko utama)', 'Merokok', 'Diabetes melitus', 'Kolesterol tinggi', 'Fibrilasi atrium', 'Obesitas dan kurang aktivitas fisik', 'Konsumsi alkohol berlebihan', 'Usia lanjut dan riwayat keluarga'],
     prevention: ['Mengontrol tekanan darah secara rutin', 'Tidak merokok', 'Aktif bergerak dan menjaga berat badan', 'Pola makan rendah garam dan lemak jenuh', 'Mengendalikan gula darah dan kolesterol', 'Mengenali tanda stroke dan segera mencari pertolongan'],
+    // keterangan gambar ilustrasi kondisi (public/images/conditions/brain.webp)
+    visualNote: 'Area gelap di sisi lateral menggambarkan jaringan yang rusak akibat sumbatan arteri serebri media, dikelilingi area pembengkakan (edema).',
     visual: { marks: [{ type: 'lesion', x: 112, y: 82, r: 18 }], tint: '#581c87' },
   },
 };

@@ -97,6 +97,8 @@ export default {
     ],
     riskFactors: ['Infeksi Helicobacter pylori', 'Penggunaan OAINS (misalnya aspirin, ibuprofen) jangka panjang', 'Merokok', 'Konsumsi alkohol berlebihan', 'Usia lanjut', 'Stres fisik berat, misalnya sakit kritis'],
     prevention: ['Menggunakan OAINS sesuai anjuran tenaga kesehatan', 'Berhenti merokok', 'Membatasi alkohol', 'Menjaga kebersihan makanan, air minum, dan tangan', 'Memeriksakan diri bila nyeri ulu hati berulang, muntah darah, atau BAB hitam'],
+    // keterangan gambar ilustrasi kondisi (public/images/conditions/stomach.webp)
+    visualNote: 'Cekungan merah tua dengan tepi kemerahan di kurvatura minor menggambarkan tukak. Tukak sebenarnya berada di lapisan dalam (mukosa); di sini ditampilkan di permukaan agar terlihat.',
     visual: { marks: [{ type: 'ulcer', x: 112, y: 132, r: 7 }, { type: 'ulcer', x: 140, y: 140, r: 5 }], tint: '#9a3412' },
   },
 };

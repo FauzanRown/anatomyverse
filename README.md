@@ -29,7 +29,7 @@ Platform edukasi anatomi tubuh manusia berbasis **3D dan WebAR**. Tanpa login da
 | Anatomy Explorer | `/explore` | 8 kartu organ, pencarian (nama ID/EN/Latin & nama bagian), filter kategori, empty state |
 | Detail organ / 3D Explorer | `/organ/:id` | Viewer Three.js (OrbitControls, reset kamera, zoom, rotasi otomatis), hotspot bernomor yang **menyorot bagian organ** saat diklik, **mode transparan** (struktur dalam terlihat) dan **mode potongan** (depan/samping/atas), panel informasi, tab *Anatomy Structure / Function / How It Works / Diseases*, **animasi ilustratif pada model asli** (jantung berdenyut, paru mengembang — Play/Pause/Reset, label tahap), Voice Narrator, fakta, referensi, simulasi |
 | AR Scanner | `/ar`, `/ar/:id` | MindAR + Three.js, izin kamera setelah tombol **Start AR**, status *searching/detected/lost*, **label bagian organ yang mengikuti model** (ketuk untuk menyorot & melihat fungsi), mode transparan, kontrol ukuran/rotasi/kemiringan, stop kamera, pemeriksaan prasyarat & aset |
-| Healthy vs Unhealthy | `/compare?organ=id` | Perbandingan visual konseptual, perubahan struktur, faktor risiko, pencegahan, disclaimer medis |
+| Healthy vs Unhealthy | `/compare?organ=id` | Organ sehat = render model 3D asli; organ dengan gangguan = ilustrasi perubahan pada model yang sama (`scripts/thumbs/conditions.js`, berlabel "ilustrasi"), keterangan gambar, perubahan struktur, faktor risiko, pencegahan, disclaimer medis |
 | Quiz | `/quiz` | Pilihan ganda per organ, *Tebak Bagian Organ*, feedback langsung, progress bar, skor akhir, pembahasan, badge, riwayat (LocalStorage) |
 | Glosarium | `/glossary?organ=id` | 136 istilah medis Indonesia / Inggris / Latin, pencarian lintas bahasa (tanpa peduli aksen), filter kategori & organ, indeks huruf, tautan ke organ terkait |
 | About & Guide | `/about` | Tentang & tujuan, panduan AR, persyaratan perangkat, referensi, tim (placeholder) |
@@ -152,6 +152,7 @@ npm run models                 # semua organ
 npm run models -- heart brain  # organ tertentu
 npm run models -- body         # model tubuh utuh untuk hero Home (kulit FMA7163 + organ)
 npm run thumbs -- body         # gambar awal hero (public/images/body.webp)
+npm run thumbs -- --conditions # ilustrasi kondisi gangguan untuk Sehat vs Sakit (public/images/conditions/)
 ```
 
 Skrip `scripts/build-models.mjs` akan:

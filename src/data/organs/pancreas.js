@@ -97,6 +97,8 @@ export default {
     ],
     riskFactors: ['Konsumsi alkohol berlebihan jangka panjang', 'Merokok', 'Pankreatitis akut berulang', 'Batu empedu', 'Kadar trigliserida sangat tinggi', 'Faktor genetik'],
     prevention: ['Membatasi atau menghindari alkohol', 'Berhenti merokok', 'Menangani batu empedu sesuai anjuran dokter', 'Mengendalikan kadar trigliserida', 'Pola makan seimbang dan berat badan sehat'],
+    // keterangan gambar ilustrasi kondisi (public/images/conditions/pancreas.webp)
+    visualNote: 'Pankreas tampak menyusut, permukaan tidak rata, dengan bintik putih yang menggambarkan kalsifikasi.',
     visual: { shrink: 0.9, marks: [{ type: 'scar', x: 70, y: 110, r: 6 }, { type: 'scar', x: 110, y: 104, r: 5 }, { type: 'scar', x: 150, y: 88, r: 5 }], tint: '#854d0e' },
   },
 };

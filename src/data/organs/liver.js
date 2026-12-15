@@ -97,6 +97,8 @@ export default {
     ],
     riskFactors: ['Obesitas, terutama lemak perut', 'Diabetes melitus tipe 2', 'Kadar trigliserida atau kolesterol tinggi', 'Konsumsi alkohol berlebihan', 'Hepatitis B atau C kronis', 'Asupan gula dan kalori berlebih serta kurang aktivitas'],
     prevention: ['Menjaga berat badan sehat', 'Membatasi gula tambahan dan minuman manis', 'Membatasi atau menghindari alkohol', 'Vaksinasi hepatitis B', 'Tidak berbagi jarum, pisau cukur, atau sikat gigi', 'Tidak mengonsumsi obat/suplemen berlebihan tanpa anjuran tenaga kesehatan'],
+    // keterangan gambar ilustrasi kondisi (public/images/conditions/liver.webp)
+    visualNote: 'Hati tampak lebih kecil, kekuningan, dengan permukaan berbintil (nodul regeneratif) — gambaran umum sirosis.',
     visual: { marks: [{ type: 'nodule', x: 60, y: 90, r: 6 }, { type: 'nodule', x: 90, y: 78, r: 5 }, { type: 'nodule', x: 122, y: 74, r: 6 }, { type: 'nodule', x: 80, y: 114, r: 6 }, { type: 'nodule', x: 112, y: 102, r: 5 }, { type: 'nodule', x: 145, y: 78, r: 5 }, { type: 'nodule', x: 58, y: 124, r: 5 }], tint: '#a16207' },
   },
 };

@@ -100,6 +100,8 @@ export default {
     ],
     riskFactors: ['Usia (risiko meningkat seiring bertambahnya usia)', 'Riwayat keluarga atau riwayat polip', 'Penyakit radang usus jangka panjang', 'Pola makan rendah serat dan tinggi daging merah/olahan', 'Obesitas dan kurang aktivitas fisik', 'Merokok dan alkohol'],
     prevention: ['Skrining kanker kolorektal sesuai usia dan anjuran tenaga kesehatan', 'Makan tinggi serat: sayur, buah, dan biji-bijian utuh', 'Membatasi daging olahan dan daging merah', 'Aktif bergerak dan menjaga berat badan', 'Tidak merokok dan membatasi alkohol'],
+    // keterangan gambar ilustrasi kondisi (public/images/conditions/intestines.webp)
+    visualNote: 'Benjolan merah pada usus besar menggambarkan polip; benjolan besar gelap menggambarkan massa tumor. Polip sebenarnya tumbuh di lapisan dalam usus.',
     visual: { marks: [{ type: 'polyp', x: 150, y: 110, r: 6 }, { type: 'polyp', x: 150, y: 142, r: 5 }, { type: 'polyp', x: 102, y: 40, r: 6 }, { type: 'polyp', x: 50, y: 128, r: 5 }], tint: '#9d174d' },
   },
 };

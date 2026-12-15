@@ -106,6 +106,8 @@ export default {
     ],
     riskFactors: ['Tekanan darah tinggi (hipertensi)', 'Kolesterol LDL tinggi', 'Merokok', 'Diabetes melitus', 'Obesitas dan kurang aktivitas fisik', 'Pola makan tinggi garam dan lemak jenuh', 'Usia dan riwayat keluarga'],
     prevention: ['Tidak merokok dan menghindari asap rokok', 'Aktivitas fisik intensitas sedang minimal 150 menit per minggu', 'Perbanyak sayur, buah, dan biji-bijian utuh; batasi garam dan lemak jenuh', 'Periksa tekanan darah, gula darah, dan kolesterol secara berkala', 'Menjaga berat badan sehat dan mengelola stres'],
+    // keterangan gambar ilustrasi kondisi (public/images/conditions/heart.webp)
+    visualNote: 'Bintil kuning pada arteri koroner menggambarkan plak; area pucat di dinding depan dekat apeks menggambarkan otot jantung yang rusak (infark lama).',
     visual: { marks: [{ type: 'plaque', x: 88, y: 98, r: 7 }, { type: 'plaque', x: 124, y: 104, r: 6 }, { type: 'plaque', x: 104, y: 134, r: 6 }], tint: '#7f1d1d' },
   },
 };

@@ -23,6 +23,11 @@ export function assetUrl(path) {
 
 /** Ukuran normalisasi model: setiap model GLB diskalakan agar dimensi terbesarnya = nilai ini. */
 /** Gambar kartu organ — render model GLB asli, dibuat oleh `npm run thumbs`. */
+/** Gambar ilustrasi kondisi gangguan pada model 3D asli (npm run thumbs -- --conditions). */
+export function conditionImage(organId) {
+  return assetUrl(`images/conditions/${organId}.webp`);
+}
+
 export function organThumbnail(id) {
   return assetUrl(`/images/organs/${id}.webp`);
 }

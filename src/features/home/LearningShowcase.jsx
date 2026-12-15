@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, AudioLines, BookA, Box, ClipboardCheck, GitCompareArrows, Layers, ScanLine, Search, Wind } from 'lucide-react';
-import OrganIllustration from '../../components/illustrations/OrganIllustration.jsx';
 import { getOrgan } from '../../data/organs/index.js';
 import { GLOSSARY } from '../../data/glossary.js';
-import { assetUrl, organThumbnail } from '../../config/assets.js';
+import { assetUrl, conditionImage, organThumbnail } from '../../config/assets.js';
 import { evaluateBadges } from '../../services/badges.js';
 import { useProgress } from '../../hooks/useProgress.js';
 import { cn } from '../../utils/text.js';
@@ -154,7 +153,7 @@ export default function LearningShowcase() {
         <div className="grid aspect-[4/3] grid-cols-2 gap-2">
           {[false, true].map((cond) => (
             <div key={String(cond)} className={cn('relative grid place-items-center rounded-2xl bg-ink-900/60 ring-1', cond ? 'ring-rose-400/25' : 'ring-emerald-400/25')}>
-              <OrganIllustration organ={liver} condition={cond} className="h-[62%] w-auto" />
+              <img src={cond ? conditionImage(liver.id) : organThumbnail(liver.id)} alt={cond ? 'Ilustrasi sirosis pada model 3D hati' : 'Model 3D hati sehat'} width={800} height={600} loading="lazy" className="w-[115%] max-w-none -translate-y-3 object-contain" />
               <span className={cn('absolute bottom-2 rounded-full px-2 py-0.5 text-[11px] font-semibold', cond ? 'bg-rose-400/15 text-rose-200' : 'bg-emerald-400/15 text-emerald-200')}>
                 {cond ? 'Sirosis' : 'Sehat'}
               </span>
