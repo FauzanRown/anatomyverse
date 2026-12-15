@@ -119,7 +119,7 @@ export default function AboutPage() {
             ))}
           </ul>
           <dl className="mt-5 grid gap-2 text-sm text-slate-400 sm:grid-cols-3">
-            <div><dt className="text-slate-500">Institusi</dt><dd className="text-slate-200">{PROJECT_INFO.institution}</dd></div>
+            <div><dt className="text-slate-500">Institusi</dt><dd className="text-slate-200">Universitas Ahmad Dahlan</dd></div>
             <div><dt className="text-slate-500">Pembimbing / reviewer</dt><dd className="text-slate-200">{PROJECT_INFO.advisor}</dd></div>
             <div><dt className="text-slate-500">Kontak</dt><dd className="text-slate-200">{PROJECT_INFO.contact}</dd></div>
           </dl>
