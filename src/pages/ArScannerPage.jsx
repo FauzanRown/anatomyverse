@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
-  AlertTriangle, ArrowLeft, Camera, CameraOff, CheckCircle2, CircleDashed, FileDown, FileWarning, Info, Loader2, Maximize2, Minimize2,
+  AlertTriangle, ArrowLeft, Camera, CameraOff, CheckCircle2, CircleDashed, FileDown, FileWarning, Layers, Tags, X, Info, Loader2, Maximize2, Minimize2,
   Printer, RotateCcw, RotateCw, Rotate3d, ScanLine, Sun, Target, XCircle,
 } from 'lucide-react';
 import { AR_CONFIG, assetUrl } from '../config/assets.js';
@@ -45,6 +45,11 @@ export default function ArScannerPage() {
   const [tilt, setTilt] = useState(0);
   const [autoRotate, setAutoRotate] = useState(false);
   const [panelOpen, setPanelOpen] = useState(true);
+  const [showLabels, setShowLabels] = useState(true);
+  const [xray, setXray] = useState(false);
+  const [selectedHs, setSelectedHs] = useState(null); // { organId, id }
+  const labelEls = useRef({});
+  const showLabelsRef = useRef(true);
 
   const stageRef = useRef(null);
   const sessionRef = useRef(null);
@@ -86,6 +91,7 @@ export default function ArScannerPage() {
     detectedOnce.current = false;
     setMarker({ status: 'searching', organId: null });
     setModels({});
+    setSelectedHs(null);
     try {
       await preflightCamera();
     } catch (err) {
@@ -113,6 +119,7 @@ export default function ArScannerPage() {
           lostTimer.current = setTimeout(() => setMarker({ status: 'searching', organId: null }), AR_CONFIG.lostToSearchingDelay);
         },
         onModelState: (id, s) => setModels((m) => ({ ...m, [id]: s })),
+        onLabels: positionLabels,
       });
       if (cancelledRef.current) {
         session.stop();
@@ -123,6 +130,7 @@ export default function ArScannerPage() {
       session.setRotationY(rotation);
       session.setTilt(tilt);
       session.setAutoRotate(autoRotate);
+      session.setXray(xray);
     } catch (err) {
       stopAr();
       stageRef.current?.replaceChildren();
@@ -133,6 +141,49 @@ export default function ArScannerPage() {
       });
       setPhase('error');
     }
+  };
+
+  // marker organ lain terdeteksi → lepas sorotan bagian organ sebelumnya
+  useEffect(() => {
+    if (selectedHs && marker.status === 'detected' && marker.organId !== selectedHs.organId) {
+      setSelectedHs(null);
+      sessionRef.current?.selectHotspot(null, null);
+    }
+  }, [marker, selectedHs]);
+
+  /** Dipanggil arSession setiap frame: memindahkan label langsung lewat DOM (tanpa re-render React). */
+  function positionLabels(organId, list) {
+    const seen = new Set();
+    list.forEach((p) => {
+      const key = `${organId}:${p.id}`;
+      seen.add(key);
+      const el = labelEls.current[key];
+      if (!el) return;
+      el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) translate(-50%, -50%)`;
+      el.style.visibility = p.visible && showLabelsRef.current ? 'visible' : 'hidden';
+      el.dataset.occluded = p.occluded ? 'true' : 'false';
+    });
+    Object.entries(labelEls.current).forEach(([key, el]) => {
+      if (el && !seen.has(key)) el.style.visibility = 'hidden';
+    });
+  }
+
+  const selectHotspot = (organId, id) => {
+    const next = selectedHs?.organId === organId && selectedHs?.id === id ? null : { organId, id };
+    setSelectedHs(next);
+    apply((x) => x.selectHotspot(organId, next?.id ?? null));
+  };
+  const toggleLabels = () => {
+    setShowLabels((v) => {
+      showLabelsRef.current = !v;
+      return !v;
+    });
+  };
+  const toggleXray = () => {
+    setXray((v) => {
+      apply((x) => x.setXray(!v));
+      return !v;
+    });
   };
 
   const stop = () => {
@@ -174,6 +225,9 @@ export default function ArScannerPage() {
   const canStart = support.supported && targetsStatus === 'available';
   const detectedOrgan = marker.organId ? getOrgan(marker.organId) : null;
   const detectedModel = marker.organId ? models[marker.organId] : null;
+  const selectedOrgan = selectedHs ? getOrgan(selectedHs.organId) : null;
+  const selectedHotspot = selectedOrgan?.hotspots.find((h) => h.id === selectedHs.id) ?? null;
+  const selectedHasParts = selectedHs ? (sessionRef.current?.hotspotParts(selectedHs.organId, selectedHs.id).length ?? 0) > 0 : false;
 
   /* ------------------------------------------------------------ RUNNING */
   if (phase === 'running' || phase === 'starting') {
@@ -190,6 +244,37 @@ export default function ArScannerPage() {
 
         {phase === 'running' && (
           <>
+            {/* label hotspot yang mengikuti model AR */}
+            <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-label="Label bagian organ">
+              {ORGANS.filter((o) => models[o.id]?.state === 'ready').flatMap((o) =>
+                o.hotspots.map((hs, i) => {
+                  const key = `${o.id}:${hs.id}`;
+                  const active = selectedHs?.organId === o.id && selectedHs?.id === hs.id;
+                  return (
+                    <button
+                      key={key}
+                      ref={(el) => {
+                        labelEls.current[key] = el;
+                      }}
+                      type="button"
+                      onClick={() => selectHotspot(o.id, hs.id)}
+                      aria-pressed={active}
+                      aria-label={`${i + 1}. ${hs.name}`}
+                      className={cn('group pointer-events-auto absolute left-0 top-0 flex items-center gap-1 data-[occluded=true]:opacity-45', active ? 'z-20' : 'z-10')}
+                      style={{ visibility: 'hidden' }}
+                    >
+                      <span className={cn('grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 text-[10px] font-bold shadow-lg', active ? 'border-white bg-pulse-400 text-ink-950' : 'border-pulse-300 bg-ink-950/85 text-pulse-200')}>
+                        {i + 1}
+                      </span>
+                      <span className={cn('max-w-[9.5rem] truncate rounded-md px-1.5 py-0.5 text-[11px] font-semibold shadow', active ? 'bg-pulse-400 text-ink-950' : 'bg-ink-950/80 text-white group-data-[occluded=true]:hidden')}>
+                        {hs.name}
+                      </span>
+                    </button>
+                  );
+                }),
+              )}
+            </div>
+
             {/* bingkai panduan */}
             {marker.status !== 'detected' && (
               <div className="pointer-events-none absolute left-1/2 top-1/2 h-[min(62vw,320px)] w-[min(62vw,320px)] -translate-x-1/2 -translate-y-1/2" aria-hidden="true">
@@ -235,6 +320,20 @@ export default function ArScannerPage() {
                   </p>
                 )}
                 {detectedModel?.error && <p className="mt-2 text-xs text-rose-200">{detectedModel.error}</p>}
+                {selectedHotspot && (
+                  <div className="mt-2 rounded-xl border border-pulse-400/30 bg-pulse-400/10 p-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-sm font-semibold text-white">{selectedHotspot.name}</p>
+                      <button type="button" onClick={() => selectHotspot(selectedHs.organId, selectedHs.id)} aria-label="Tutup info bagian" className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-white/10">
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-200">{selectedHotspot.function}</p>
+                    {!selectedHasParts && (
+                      <p className="mt-1 text-[11px] text-slate-400">Bagian ini tidak dipisahkan pada model; lokasinya ditandai label.</p>
+                    )}
+                  </div>
+                )}
                 {panelOpen && (
                   <div className="mt-3 grid gap-3">
                     <Range label="Ukuran" value={scale} min={0.4} max={2.5} step={0.05} display={`${scale.toFixed(2)}x`} onChange={changeScale} />
@@ -245,6 +344,8 @@ export default function ArScannerPage() {
                       <SmallBtn onClick={() => changeRotation(rotation + 45)} icon={RotateCw} label="Putar kanan 45°" />
                       <SmallBtn onClick={toggleAuto} icon={Rotate3d} label={autoRotate ? 'Rotasi otomatis: aktif' : 'Rotasi otomatis'} active={autoRotate} />
                       <SmallBtn onClick={resetTransform} icon={CircleDashed} label="Reset posisi" />
+                      <SmallBtn onClick={toggleLabels} icon={Tags} label={showLabels ? 'Label: tampil' : 'Label: sembunyi'} active={showLabels} />
+                      <SmallBtn onClick={toggleXray} icon={Layers} label={xray ? 'Transparan: aktif' : 'Transparan'} active={xray} />
                       {detectedOrgan && (
                         <Link to={`/organ/${detectedOrgan.id}`} onClick={stopAr} className="ml-auto inline-flex h-9 items-center rounded-lg bg-pulse-400 px-3 text-xs font-semibold text-ink-950">
                           Detail {detectedOrgan.name}

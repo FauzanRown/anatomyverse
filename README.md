@@ -27,8 +27,8 @@ Platform edukasi anatomi tubuh manusia berbasis **3D dan WebAR**. Tanpa login da
 |---|---|---|
 | Landing page | `/` | Hero dengan ilustrasi tubuh interaktif (klik organ), pengenalan, daftar organ, keunggulan, How It Works (`/#how-it-works`), CTA, footer |
 | Anatomy Explorer | `/explore` | 8 kartu organ, pencarian (nama ID/EN/Latin & nama bagian), filter kategori, empty state |
-| Detail organ / 3D Explorer | `/organ/:id` | Viewer Three.js (OrbitControls, reset kamera, zoom, rotasi otomatis), hotspot bernomor, panel informasi, tab *Anatomy Structure / Function / How It Works / Diseases*, Voice Narrator, fakta, referensi, simulasi |
-| AR Scanner | `/ar`, `/ar/:id` | MindAR + Three.js, izin kamera setelah tombol **Start AR**, status *searching/detected/lost*, kontrol ukuran/rotasi/kemiringan, stop kamera, pemeriksaan prasyarat & aset |
+| Detail organ / 3D Explorer | `/organ/:id` | Viewer Three.js (OrbitControls, reset kamera, zoom, rotasi otomatis), hotspot bernomor yang **menyorot bagian organ** saat diklik, **mode transparan** (struktur dalam terlihat) dan **mode potongan** (depan/samping/atas), panel informasi, tab *Anatomy Structure / Function / How It Works / Diseases*, Voice Narrator, fakta, referensi, simulasi |
+| AR Scanner | `/ar`, `/ar/:id` | MindAR + Three.js, izin kamera setelah tombol **Start AR**, status *searching/detected/lost*, **label bagian organ yang mengikuti model** (ketuk untuk menyorot & melihat fungsi), mode transparan, kontrol ukuran/rotasi/kemiringan, stop kamera, pemeriksaan prasyarat & aset |
 | Healthy vs Unhealthy | `/compare?organ=id` | Perbandingan visual konseptual, perubahan struktur, faktor risiko, pencegahan, disclaimer medis |
 | Quiz | `/quiz` | Pilihan ganda per organ, *Tebak Bagian Organ*, feedback langsung, progress bar, skor akhir, pembahasan, badge, riwayat (LocalStorage) |
 | About & Guide | `/about` | Tentang & tujuan, panduan AR, persyaratan perangkat, **tabel status aset**, referensi, tim (placeholder) |
@@ -161,6 +161,16 @@ Skrip `scripts/build-models.mjs` akan:
 
 Bagian yang disertakan, warna, anggaran segitiga, dan aturan penempatan hotspot diatur di objek `ORGANS`
 dalam skrip tersebut.
+
+### Sorot bagian, mode transparan & potongan
+
+Setiap mesh di GLB menyimpan `fma` (id bagian) dan `layer` (`shell` = permukaan luar, `inner` = struktur dalam
+seperti katup jantung, otot papilaris, duktus pankreatikus, struktur dalam otak) di `extras`. Setiap node
+`hotspot_<id>` menyimpan `parts`, yaitu daftar mesh yang disorot saat hotspot dipilih. Pemetaannya diatur di
+`hotspotParts` per organ dalam `scripts/build-models.mjs`. Bagian yang tidak dipisahkan di dataset (mis. ruang-ruang
+jantung yang menyatu dalam satu mesh dinding jantung) tidak disorot; aplikasi menjelaskan hal ini dan tetap menandai
+lokasinya dengan titik hotspot. Logika tampilannya ada di `src/features/anatomy/three/modelLook.js` dan dipakai
+bersama oleh viewer 3D dan AR.
 
 ### Mengganti dengan model lain
 

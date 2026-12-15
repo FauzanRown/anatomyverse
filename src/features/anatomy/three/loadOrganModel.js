@@ -5,6 +5,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { assetUrl, MODEL_NORMALIZED_SIZE } from '../../../config/assets.js';
 import { checkAsset } from '../../../services/assetService.js';
 import { buildPlaceholder } from './placeholderModels.js';
+import { readHotspotParts } from './modelLook.js';
 
 let loader = null;
 function getLoader() {
@@ -69,7 +70,7 @@ export async function loadOrganModel(organ, { onProgress } = {}) {
       if (cfg.rotation) scene.rotation.set(...cfg.rotation);
       const root = normalizeObject(scene);
       root.scale.multiplyScalar(cfg.scale ?? 1);
-      return { object: root, source: 'glb', animations: gltf.animations || [], clipsRoot: scene, hotspotPositions: readHotspotNodes(root) };
+      return { object: root, source: 'glb', animations: gltf.animations || [], clipsRoot: scene, hotspotPositions: readHotspotNodes(root), hotspotParts: readHotspotParts(root) };
     } catch (err) {
       return {
         object: buildPlaceholder(organ),

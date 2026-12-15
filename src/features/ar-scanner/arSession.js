@@ -2,13 +2,14 @@ import * as THREE from 'three';
 import { AR_CONFIG, assetUrl, MODEL_NORMALIZED_SIZE } from '../../config/assets.js';
 import { getOrgan, MARKER_MAP } from '../../data/organs/index.js';
 import { disposeObject, loadOrganModel } from '../anatomy/three/loadOrganModel.js';
+import { applyLook, prepareModel, solidMeshes } from '../anatomy/three/modelLook.js';
 
 /**
  * Membuat sesi WebAR MindAR + Three.js.
  * Semua marker di file targets.mind dilacak; setiap targetIndex dipetakan ke organ (MARKER_MAP).
  * Model organ dimuat secara malas saat marker-nya pertama kali terdeteksi.
  */
-export async function startArSession({ container, onFound, onLost, onModelState }) {
+export async function startArSession({ container, onFound, onLost, onModelState, onLabels }) {
   // MindAR (± beberapa MB termasuk TensorFlow.js) hanya diunduh saat AR benar-benar dimulai.
   const { MindARThree } = await import('mind-ar/dist/mindar-image-three.prod.js');
 
@@ -37,7 +38,7 @@ export async function startArSession({ container, onFound, onLost, onModelState 
     const anchor = mindar.addAnchor(m.targetIndex);
     const holder = new THREE.Group();
     anchor.group.add(holder);
-    const entry = { organ, anchor, holder, ar, spin: 0, state: 'idle', object: null };
+    const entry = { organ, anchor, holder, ar, spin: 0, state: 'idle', object: null, look: null, parts: {}, labels: [], solid: [] };
     anchor.onTargetFound = () => {
       onFound?.(organ.id);
       if (entry.state === 'idle') {
@@ -50,6 +51,10 @@ export async function startArSession({ container, onFound, onLost, onModelState 
           }
           entry.object = res.object;
           holder.add(res.object);
+          entry.look = prepareModel(res.object);
+          entry.parts = res.hotspotParts ?? {};
+          entry.labels = buildLabelAnchors(organ, res.object, holder);
+          applyEntryLook(entry);
           entry.state = 'ready';
           onModelState?.(organ.id, { state: 'ready', source: res.source, error: res.error });
         });
@@ -59,8 +64,60 @@ export async function startArSession({ container, onFound, onLost, onModelState 
     return entry;
   });
 
+  const look = { xray: false, selected: null }; // selected: { organId, hotspotId }
+  function applyEntryLook(entry) {
+    if (!entry.look) return;
+    const hsId = look.selected?.organId === entry.organ.id ? look.selected.hotspotId : null;
+    const parts = hsId ? entry.parts[hsId] ?? [] : [];
+    applyLook(entry.look, { highlight: parts.length ? parts : null, xray: look.xray });
+    entry.solid = solidMeshes(entry.look);
+  }
+
   let stopped = false;
   await mindar.start();
+
+  // proyeksi label hotspot ke koordinat layar container
+  const tmp = new THREE.Vector3();
+  const camPos = new THREE.Vector3();
+  const rayDir = new THREE.Vector3();
+  const raycaster = new THREE.Raycaster();
+  let frame = 0;
+  let lastLabelOrgan = null;
+  const occluded = new Map();
+  function updateLabels() {
+    if (!onLabels) return;
+    const active = entries.find((e) => e.state === 'ready' && e.anchor.group.visible && e.labels.length);
+    if (!active) {
+      if (lastLabelOrgan !== null) onLabels(null, []);
+      lastLabelOrgan = null;
+      return;
+    }
+    const canvas = renderer.domElement.getBoundingClientRect();
+    const box = container.getBoundingClientRect();
+    const checkOcclusion = frame % 8 === 0;
+    camera.getWorldPosition(camPos);
+    const list = active.labels.map(({ id, node }) => {
+      node.getWorldPosition(tmp);
+      const world = tmp.clone();
+      if (checkOcclusion) {
+        rayDir.copy(world).sub(camPos);
+        const dist = rayDir.length();
+        raycaster.set(camPos, rayDir.normalize());
+        const hit = raycaster.intersectObjects(active.solid, false)[0];
+        occluded.set(`${active.organ.id}:${id}`, Boolean(hit && hit.distance < dist * 0.97));
+      }
+      tmp.project(camera);
+      return {
+        id,
+        x: canvas.left - box.left + ((tmp.x + 1) / 2) * canvas.width,
+        y: canvas.top - box.top + ((1 - tmp.y) / 2) * canvas.height,
+        visible: tmp.z < 1 && Math.abs(tmp.x) <= 1.05 && Math.abs(tmp.y) <= 1.05,
+        occluded: occluded.get(`${active.organ.id}:${id}`) ?? false,
+      };
+    });
+    lastLabelOrgan = active.organ.id;
+    onLabels(active.organ.id, list);
+  }
 
   const timer = new THREE.Timer();
   renderer.setAnimationLoop(() => {
@@ -78,6 +135,8 @@ export async function startArSession({ container, onFound, onLost, onModelState 
       e.holder.position.set(offset[0], offset[1], offset[2] + (MODEL_NORMALIZED_SIZE / 2) * s);
     });
     renderer.render(scene, camera);
+    frame += 1;
+    updateLabels();
   });
 
   function stop() {
@@ -120,6 +179,17 @@ export async function startArSession({ container, onFound, onLost, onModelState 
     setAutoRotate: (v) => {
       user.autoRotate = v;
     },
+    /** Menyorot bagian organ milik hotspot (null untuk melepas sorotan). */
+    selectHotspot: (organId, hotspotId) => {
+      look.selected = hotspotId ? { organId, hotspotId } : null;
+      entries.forEach(applyEntryLook);
+    },
+    /** Daftar bagian (fma) yang dimiliki hotspot; kosong bila bagian tidak dipisahkan di model. */
+    hotspotParts: (organId, hotspotId) => entries.find((e) => e.organ.id === organId)?.parts[hotspotId] ?? [],
+    setXray: (v) => {
+      look.xray = v;
+      entries.forEach(applyEntryLook);
+    },
     resetTransform: () => {
       Object.assign(user, { scale: 1, rotationY: 0, tiltX: 0, autoRotate: false });
       entries.forEach((e) => {
@@ -127,6 +197,28 @@ export async function startArSession({ container, onFound, onLost, onModelState 
       });
     },
   };
+}
+
+/**
+ * Titik jangkar label: node hotspot_<id> di dalam GLB, atau (untuk placeholder)
+ * objek kosong di posisi hotspot dari data organ, yang berada di ruang `holder`.
+ */
+function buildLabelAnchors(organ, object, holder) {
+  const nodes = {};
+  object.traverse((node) => {
+    const name = node.userData?.name || node.name || '';
+    const match = name.match(/^hotspot[_:](.+)$/);
+    if (match) nodes[match[1]] = node;
+  });
+  return organ.hotspots.map((hs) => {
+    let node = nodes[hs.id];
+    if (!node) {
+      node = new THREE.Object3D();
+      node.position.set(...hs.position);
+      holder.add(node);
+    }
+    return { id: hs.id, node };
+  });
 }
 
 /** Meminta izin kamera terlebih dahulu agar error dapat dijelaskan dengan tepat. */

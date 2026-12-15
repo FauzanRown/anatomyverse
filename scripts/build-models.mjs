@@ -195,7 +195,7 @@ const BRAIN_LOBES = {
 
 const ORGANS = {
   heart: {
-    budget: 70000,
+    budget: 80000,
     parts: [
       { id: 'FMA7274', name: 'wall of heart', color: C.muscle, weight: 1 },
       ...CORONARY_ART.map((id) => ({ id, name: 'coronary artery', color: C.artery, weight: 0.4 })),
@@ -206,10 +206,19 @@ const ORGANS = {
       { id: 'FMA66643', name: 'pulmonary vein', color: C.pulmVein, clip: 'heart' },
       { id: 'FMA4720', name: 'superior vena cava', color: C.vein, clip: 'heart' },
       { id: 'FMA10951', name: 'inferior vena cava', color: C.vein, clip: 'heart' },
-      // bagian dalam: hanya dipakai untuk menentukan posisi hotspot, tidak diekspor
-      { id: 'FMA7235', anchorOnly: true }, { id: 'FMA7234', anchorOnly: true }, { id: 'FMA7246', anchorOnly: true },
-      { id: 'FMA7266', anchorOnly: true }, { id: 'FMA7260', anchorOnly: true }, { id: 'FMA7261', anchorOnly: true },
+      // struktur dalam: terlihat pada mode transparan/potongan
+      { id: 'FMA7235', name: 'mitral valve', color: '#f2d3a0', layer: 'inner', weight: 0.35 },
+      { id: 'FMA7234', name: 'tricuspid valve', color: '#f2d3a0', layer: 'inner', weight: 0.35 },
+      { id: 'FMA7246', name: 'pulmonary valve', color: '#f2d3a0', layer: 'inner', weight: 0.35 },
+      { id: 'FMA7266', name: 'posterior papillary muscle of left ventricle', color: '#e07a7f', layer: 'inner', weight: 0.35 },
+      { id: 'FMA7260', name: 'anterior papillary muscle of right ventricle', color: '#e07a7f', layer: 'inner', weight: 0.35 },
+      { id: 'FMA7261', name: 'posterior papillary muscle of right ventricle', color: '#e07a7f', layer: 'inner', weight: 0.35 },
     ],
+    hotspotParts: {
+      aorta: ['FMA3736', 'FMA3768'],
+      'pulmonary-trunk': ['FMA66326'],
+      'superior-vena-cava': ['FMA4720'],
+    },
     clipBoxes: { heart: { ref: ['FMA7274'], pad: [0.004, 0.012, 0.008], padTop: 0.04 } },
     hotspots: (t) => {
       const wall = 'FMA7274';
@@ -236,8 +245,14 @@ const ORGANS = {
       { id: 'FMA7370', name: 'upper lobe of left lung', color: C.lung },
       { id: 'FMA7371', name: 'lower lobe of left lung', color: '#e39a9e' },
       { id: 'FMA7394', name: 'trachea', color: C.airway },
-      { id: 'FMA7409', name: 'bronchus', color: C.airway, weight: 0.6 },
+      { id: 'FMA7409', name: 'bronchus', color: C.airway, weight: 0.6, layer: 'inner' },
     ],
+    hotspotParts: {
+      trachea: ['FMA7394'],
+      'primary-bronchus': ['FMA7409'],
+      'right-lung': ['FMA7333', 'FMA7383', 'FMA7337'],
+      'left-lung': ['FMA7370', 'FMA7371'],
+    },
     hotspots: (t) => {
       const right = ['FMA7333', 'FMA7383', 'FMA7337'];
       const left = ['FMA7370', 'FMA7371'];
@@ -268,6 +283,10 @@ const ORGANS = {
       { id: 'FMA15571', name: 'right ureter', color: C.ureter, clip: 'kidneys' },
       { id: 'FMA15572', name: 'left ureter', color: C.ureter, clip: 'kidneys' },
     ],
+    hotspotParts: {
+      ureter: ['FMA15571', 'FMA15572'],
+      'renal-artery': ['FMA14752', 'FMA14753'],
+    },
     clipBoxes: { kidneys: { ref: ['FMA7204', 'FMA7205'], pad: [0.01, 0.06, 0.03] } },
     hotspots: (t) => {
       const lk = 'FMA7205';
@@ -291,6 +310,7 @@ const ORGANS = {
       { id: 'FMA14771', name: 'common hepatic artery', color: C.artery, clip: 'liver' },
       { id: 'FMA10951', name: 'inferior vena cava', color: C.vein, clip: 'liver' },
     ],
+    hotspotParts: { gallbladder: ['FMA7202'] },
     clipBoxes: { liver: { ref: ['FMA7197'], pad: [0.0, 0.005, 0.0] } },
     hotspots: (t) => {
       const lv = 'FMA7197';
@@ -309,7 +329,12 @@ const ORGANS = {
 
   brain: {
     budget: 120000,
-    parts: [], // diisi dari composite_parts BodyParts3D (lihat collectBrainParts)
+    parts: [], // diisi dari composite_parts BodyParts3D (lihat brainParts)
+    hotspotParts: {
+      ...BRAIN_LOBES,
+      cerebellum: ['FMA67944'],
+      brainstem: ['FMA67943', 'FMA62004', 'FMA61993nsn', 'FMA62394'],
+    },
     hotspots: (t) => ({
       frontal: t.facing(BRAIN_LOBES.frontal, 1.2),
       parietal: t.extreme(BRAIN_LOBES.parietal, [0.35, 1, -0.2]),
@@ -327,6 +352,7 @@ const ORGANS = {
       { id: 'FMA7131', name: 'esophagus', color: C.esophagus, clip: 'stomach' },
       { id: 'FMA7206', name: 'duodenum', color: C.duodenum, clip: 'stomach' },
     ],
+    hotspotParts: { esophagus: ['FMA7131'] },
     clipBoxes: { stomach: { ref: ['FMA7148'], pad: [0.0, 0.0, 0.0], padTop: 0.04 } },
     hotspots: (t) => {
       const st = 'FMA7148';
@@ -357,6 +383,11 @@ const ORGANS = {
       { id: 'FMA14542', name: 'appendix', color: C.appendix },
       { id: 'FMA14544', name: 'rectum', color: '#b9775e' },
     ],
+    hotspotParts: {
+      'small-intestine': ['FMA7207', 'FMA7208'],
+      appendix: ['FMA14542'],
+      rectum: ['FMA14544'],
+    },
     hotspots: (t) => {
       const colon = 'FMA14543nsn';
       const app = t.centroid('FMA14542');
@@ -376,9 +407,10 @@ const ORGANS = {
     budget: 40000,
     parts: [
       { id: 'FMA7198nsn', name: 'pancreas', color: C.pancreas },
-      { id: 'FMA10419', name: 'pancreatic duct', color: C.duct, anchorOnly: true },
+      { id: 'FMA10419', name: 'pancreatic duct', color: C.duct, layer: 'inner', weight: 0.5 },
       { id: 'FMA7206', name: 'duodenum', color: C.duodenum },
     ],
+    hotspotParts: { duct: ['FMA10419'], duodenum: ['FMA7206'] },
     hotspots: (t) => {
       const p = 'FMA7198nsn';
       return {
@@ -403,7 +435,7 @@ function brainParts() {
     if (id === 'FMA67944') color = C.cerebellum;
     else if (['FMA67943', 'FMA62004', 'FMA61993nsn'].includes(id) || /midbrain|pons|medulla|peduncle/i.test(name)) color = C.stem;
     else if (deep.test(name)) color = C.brainDeep;
-    return { id, name, color, weight: deep.test(name) ? 0.3 : 1 };
+    return { id, name, color, weight: deep.test(name) ? 0.3 : 1, layer: deep.test(name) ? 'inner' : 'shell' };
   });
 }
 
@@ -470,11 +502,13 @@ async function buildOrgan(key, def) {
       .setMaterial(material(p.color));
     const mesh = doc.createMesh(p.name).addPrimitive(prim);
     mesh.setExtras({ fma: p.id });
-    root.addChild(doc.createNode(`${p.name} (${p.id})`).setMesh(mesh));
+    // extras node → userData di Three.js: dipakai viewer untuk sorot bagian & mode transparan
+    root.addChild(doc.createNode(`${p.name} (${p.id})`).setMesh(mesh).setExtras({ fma: p.id, layer: p.layer ?? 'shell', label: p.name }));
   }
 
   for (const [id, pt] of Object.entries(hotspots)) {
-    root.addChild(doc.createNode(`hotspot_${id}`).setTranslation(pt.map((v) => Number(v.toFixed(5)))));
+    const parts = (def.hotspotParts?.[id] ?? []).filter((fma) => exported.some((p) => p.id === fma));
+    root.addChild(doc.createNode(`hotspot_${id}`).setTranslation(pt.map((v) => Number(v.toFixed(5)))).setExtras({ parts }));
   }
 
   // penyederhanaan per mesh sesuai rasio

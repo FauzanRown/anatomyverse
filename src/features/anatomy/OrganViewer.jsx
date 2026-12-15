@@ -1,14 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Crosshair, Eye, EyeOff, Info, Pause, Play, RefreshCw, RotateCcw, Rotate3d, SkipBack, ZoomIn, ZoomOut } from 'lucide-react';
+import { Crosshair, Eye, EyeOff, Info, Layers, Pause, Play, RefreshCw, RotateCcw, Rotate3d, Scissors, SkipBack, ZoomIn, ZoomOut } from 'lucide-react';
 import { disposeObject, loadOrganModel } from './three/loadOrganModel.js';
+import { applyLook, makeCutPlane, prepareModel, solidMeshes } from './three/modelLook.js';
 import { hasWebGL } from '../../utils/device.js';
 import { cn } from '../../utils/text.js';
 import { Spinner } from '../../components/ui/States.jsx';
 import Badge from '../../components/ui/Badge.jsx';
 
 const CAMERA_START = new THREE.Vector3(0, 0.3, 5.2);
+const CUT_AXES = [
+  ['z', 'Depan'],
+  ['x', 'Samping'],
+  ['y', 'Atas'],
+];
 
 /**
  * Viewer 3D organ berbasis Three.js.
@@ -30,6 +36,12 @@ export default function OrganViewer({ organ, selectedHotspotId, onSelectHotspot,
   const [showHotspots, setShowHotspots] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
   const [debugPoint, setDebugPoint] = useState(null);
+  const [xray, setXray] = useState(false);
+  const [cut, setCut] = useState(false);
+  const [cutAxis, setCutAxis] = useState('z');
+  const [cutAmount, setCutAmount] = useState(0.5);
+  const [hotspotParts, setHotspotParts] = useState({});
+  const [hasInner, setHasInner] = useState(false);
   const debug = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('debug') === 'hotspots';
 
   useEffect(() => {
@@ -47,10 +59,13 @@ export default function OrganViewer({ organ, selectedHotspotId, onSelectHotspot,
     setProgress(0);
     setClipCount(0);
     setAnimPlaying(false);
+    setHotspotParts({});
+    setHasInner(false);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.localClippingEnabled = true; // untuk mode potongan
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
     renderer.domElement.style.display = 'block';
@@ -98,7 +113,7 @@ export default function OrganViewer({ organ, selectedHotspotId, onSelectHotspot,
     controls.autoRotateSpeed = 1.2;
     controls.saveState();
 
-    const ctx = { renderer, scene, camera, controls, model: null, mixer: null, actions: [], meshes: [], frame: 0, raf: 0 };
+    const ctx = { renderer, scene, camera, controls, model: null, mixer: null, actions: [], meshes: [], solid: [], look: null, clip: null, frame: 0, raf: 0 };
     ctxRef.current = ctx;
 
     const resize = () => {
@@ -123,6 +138,7 @@ export default function OrganViewer({ organ, selectedHotspotId, onSelectHotspot,
       const w = mount.clientWidth;
       const h = mount.clientHeight;
       const checkOcclusion = ctx.frame % 8 === 0 && ctx.meshes.length > 0;
+      const blockers = ctx.look ? ctx.solid : ctx.meshes;
       organ.hotspots.forEach((hs) => {
         const el = hotspotEls.current[hs.id];
         if (!el) return;
@@ -138,8 +154,10 @@ export default function OrganViewer({ organ, selectedHotspotId, onSelectHotspot,
           camDir.copy(world).sub(camera.position);
           const dist = camDir.length();
           raycaster.set(camera.position, camDir.normalize());
-          const hit = raycaster.intersectObjects(ctx.meshes, false)[0];
-          el.dataset.occluded = hit && hit.distance < dist - 0.12 ? 'true' : 'false';
+          // abaikan permukaan yang sudah terpotong oleh bidang potong
+          const hit = raycaster.intersectObjects(blockers, false).find((h) => !ctx.clip || ctx.clip.distanceToPoint(h.point) >= 0);
+          const clipped = ctx.clip && ctx.clip.distanceToPoint(world) < 0;
+          el.dataset.occluded = clipped || (hit && hit.distance < dist - 0.12) ? 'true' : 'false';
         }
       });
     };
@@ -170,6 +188,10 @@ export default function OrganViewer({ organ, selectedHotspotId, onSelectHotspot,
       res.object.traverse((c) => {
         if (c.isMesh && !c.material?.wireframe) ctx.meshes.push(c);
       });
+      ctx.look = prepareModel(res.object);
+      ctx.solid = solidMeshes(ctx.look);
+      setHotspotParts(res.hotspotParts ?? {});
+      setHasInner(ctx.look.hasInner);
       if (res.animations.length) {
         ctx.mixer = new THREE.AnimationMixer(res.clipsRoot || res.object);
         ctx.actions = res.animations.map((clip) => ctx.mixer.clipAction(clip));
@@ -220,6 +242,18 @@ export default function OrganViewer({ organ, selectedHotspotId, onSelectHotspot,
   useEffect(() => {
     if (ctxRef.current) ctxRef.current.controls.autoRotate = autoRotate;
   }, [autoRotate, status]);
+
+  // sorot bagian hotspot terpilih, mode transparan, dan potongan
+  const selectedParts = selectedHotspotId ? hotspotParts[selectedHotspotId] ?? [] : [];
+  const partsKey = selectedParts.join(',');
+  useEffect(() => {
+    const ctx = ctxRef.current;
+    if (!ctx?.look || status !== 'ready') return;
+    ctx.clip = cut ? makeCutPlane(ctx.look, cutAxis, cutAmount) : null;
+    applyLook(ctx.look, { highlight: partsKey ? partsKey.split(',') : null, xray, clip: ctx.clip });
+    ctx.solid = solidMeshes(ctx.look);
+    ctx.frame = 7; // perbarui status keterhalangan hotspot pada frame berikutnya
+  }, [partsKey, xray, cut, cutAxis, cutAmount, status]);
 
   const resetCamera = useCallback(() => {
     const ctx = ctxRef.current;
@@ -317,6 +351,11 @@ export default function OrganViewer({ organ, selectedHotspotId, onSelectHotspot,
         )}
         {debug && <Badge tone="rose">Mode debug hotspot</Badge>}
       </div>
+      {status === 'ready' && source === 'glb' && selectedHotspotId && selectedParts.length === 0 && (
+        <p className={cn('pointer-events-none absolute left-3 top-12 max-w-[calc(100%-1.5rem)] rounded-lg bg-ink-950/85 px-3 py-1.5 text-[11px] leading-snug text-slate-300 sm:max-w-[52%]', (cut || xray) && 'hidden sm:block')}>
+          Bagian ini tidak dipisahkan sebagai mesh tersendiri pada model; lokasinya ditandai titik hotspot.
+        </p>
+      )}
 
       {status === 'loading' && (
         <div className="absolute inset-0 grid place-items-center bg-ink-950/40">
@@ -356,6 +395,51 @@ export default function OrganViewer({ organ, selectedHotspotId, onSelectHotspot,
         </div>
       )}
 
+      {status === 'ready' && (cut || xray) && (
+        <div className="glass absolute right-3 top-12 w-[min(232px,calc(100%-1.5rem))] rounded-xl p-2.5 text-xs sm:top-3 sm:p-3 text-slate-200">
+          {xray && (
+            <p className="leading-relaxed text-slate-300">
+              <strong className="text-white">Mode transparan.</strong>
+              <span className="hidden sm:inline">{' '}
+              {hasInner ? 'Permukaan luar dibuat tembus pandang sehingga struktur dalam terlihat.' : 'Permukaan dibuat tembus pandang. Model ini tidak memiliki struktur dalam terpisah.'}
+              </span>
+            </p>
+          )}
+          {cut && (
+            <div className={cn(xray && 'mt-2 border-t border-white/10 pt-2 sm:mt-3 sm:pt-3')}>
+              <p className="hidden font-semibold text-white sm:block">Potongan</p>
+              <div className="flex gap-1 sm:mt-2" role="group" aria-label="Arah potongan">
+                {CUT_AXES.map(([axis, label]) => (
+                  <button
+                    key={axis}
+                    type="button"
+                    onClick={() => setCutAxis(axis)}
+                    aria-pressed={cutAxis === axis}
+                    className={cn('flex-1 rounded-lg px-2 py-1.5 font-medium transition-colors', cutAxis === axis ? 'bg-pulse-400 text-ink-950' : 'bg-white/5 text-slate-300 hover:bg-white/10')}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <label htmlFor="cut-amount" className="mt-2 flex sm:mt-3 items-center justify-between text-slate-400">
+                <span>Kedalaman</span>
+                <span className="font-mono text-slate-200">{Math.round(cutAmount * 100)}%</span>
+              </label>
+              <input
+                id="cut-amount"
+                type="range"
+                min={0}
+                max={0.95}
+                step={0.01}
+                value={cutAmount}
+                onChange={(e) => setCutAmount(Number(e.target.value))}
+                className="mt-1 w-full accent-cyan-400"
+              />
+            </div>
+          )}
+        </div>
+      )}
+
       {/* toolbar */}
       <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-2">
         <div className="glass flex items-center gap-1 rounded-xl p-1">
@@ -364,6 +448,9 @@ export default function OrganViewer({ organ, selectedHotspotId, onSelectHotspot,
           <ToolButton onClick={() => zoom(1.25)} label="Perkecil" icon={ZoomOut} disabled={status !== 'ready'} />
           <ToolButton onClick={() => setAutoRotate((v) => !v)} label={autoRotate ? 'Hentikan rotasi otomatis' : 'Rotasi otomatis'} icon={Rotate3d} active={autoRotate} disabled={status !== 'ready'} />
           <ToolButton onClick={() => setShowHotspots((v) => !v)} label={showHotspots ? 'Sembunyikan hotspot' : 'Tampilkan hotspot'} icon={showHotspots ? Eye : EyeOff} active={showHotspots} disabled={status !== 'ready'} />
+          <span className="mx-0.5 h-6 w-px bg-white/10" aria-hidden="true" />
+          <ToolButton onClick={() => setXray((v) => !v)} label={xray ? 'Matikan mode transparan' : 'Mode transparan (lihat bagian dalam)'} icon={Layers} active={xray} disabled={status !== 'ready'} />
+          <ToolButton onClick={() => setCut((v) => !v)} label={cut ? 'Matikan potongan' : 'Mode potongan'} icon={Scissors} active={cut} disabled={status !== 'ready'} />
         </div>
         {clipCount > 0 ? (
           <div className="glass flex items-center gap-1 rounded-xl p-1" aria-label="Kontrol animasi model">
