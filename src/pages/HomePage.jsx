@@ -5,6 +5,8 @@ import HeroModel from '../features/anatomy/HeroModel.jsx';
 import MarkerCardsPromo from '../features/ar-scanner/MarkerCardsPromo.jsx';
 import LearningShowcase from '../features/home/LearningShowcase.jsx';
 import { ORGANS } from '../data/organs/index.js';
+import { useInView } from '../hooks/useInView.js';
+import { cn } from '../utils/text.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 
 const TOTAL_HOTSPOTS = ORGANS.reduce((n, o) => n + o.hotspots.length, 0);
@@ -107,19 +109,7 @@ export default function HomePage() {
       <section id="how-it-works" className="section-band scroll-mt-20 py-20" aria-labelledby="how-title">
         <div className="container-av">
           <SectionHeading eyebrow="How it works" title="Tiga langkah menuju AR" id="how-title" description="Siapkan marker sekali, lalu gunakan kapan saja." />
-          <ol className="relative mt-14 grid gap-6 md:grid-cols-3">
-            <div className="absolute left-[16%] right-[16%] top-8 hidden h-px bg-gradient-to-r from-transparent via-pulse-400/40 to-transparent md:block" aria-hidden="true" />
-            {STEPS.map((s, i) => (
-              <li key={s.title} className="relative text-center">
-                <span className="relative mx-auto grid h-16 w-16 place-items-center rounded-2xl border border-pulse-400/30 bg-ink-850 text-pulse-300 shadow-[0_0_30px_-8px_rgba(34,211,238,0.6)]">
-                  <s.icon className="h-7 w-7" aria-hidden="true" />
-                  <span className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-gradient-to-r from-pulse-400 to-tealx-400 text-xs font-bold text-ink-950">{i + 1}</span>
-                </span>
-                <h3 className="mt-5 text-lg font-semibold">{s.title}</h3>
-                <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-slate-400">{s.text}</p>
-              </li>
-            ))}
-          </ol>
+          <HowSteps />
           <div className="mt-10 flex justify-center gap-3">
             <Button to="/about#guide" variant="secondary">
               Baca panduan AR
@@ -155,5 +145,37 @@ export default function HomePage() {
         </div>
       </section>
     </>
+  );
+}
+
+/** Tiga langkah dengan animasi: muncul berurutan saat terlihat, cahaya berjalan di garis, ikon menyala bergantian. */
+function HowSteps() {
+  const [ref, inView] = useInView();
+  return (
+    <ol ref={ref} className="relative mt-14 grid gap-6 md:grid-cols-3">
+      <div className="absolute left-[16%] right-[16%] top-8 hidden h-px bg-gradient-to-r from-transparent via-pulse-400/40 to-transparent md:block" aria-hidden="true">
+        {inView && <span className="step-comet" />}
+      </div>
+      {STEPS.map((s, i) => (
+        <li
+          key={s.title}
+          className={cn('relative text-center', inView ? 'animate-fade-up' : 'opacity-0')}
+          style={{ animationDelay: inView ? `${i * 150}ms` : undefined }}
+        >
+          <span
+            className={cn(
+              'relative mx-auto grid h-16 w-16 place-items-center rounded-2xl border border-pulse-400/30 bg-ink-850 text-pulse-300 shadow-[0_0_30px_-8px_rgba(34,211,238,0.6)]',
+              inView && 'step-pulse',
+            )}
+            style={{ animationDelay: `${i * 1.44}s` }}
+          >
+            <s.icon className="h-7 w-7" aria-hidden="true" />
+            <span className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-gradient-to-r from-pulse-400 to-tealx-400 text-xs font-bold text-ink-950">{i + 1}</span>
+          </span>
+          <h3 className="mt-5 text-lg font-semibold">{s.title}</h3>
+          <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-slate-400">{s.text}</p>
+        </li>
+      ))}
+    </ol>
   );
 }

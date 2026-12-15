@@ -238,3 +238,33 @@
   -webkit-mask-image: radial-gradient(65% 70% at 50% 50%, #000 30%, transparent 80%);
   mask-image: radial-gradient(65% 70% at 50% 50%, #000 30%, transparent 80%);
 }
+
+/* ---- Animasi langkah How It Works ---- */
+/* cahaya yang berjalan di garis penghubung: langkah 1 → 2 → 3 */
+.step-comet {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 90px;
+  height: 5px;
+  margin-left: -45px;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, rgba(165, 243, 252, 1), rgba(34, 211, 238, 0.6) 45%, transparent);
+  filter: blur(0.5px);
+  animation: step-comet 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes step-comet {
+  0% { left: 0; opacity: 0; }
+  6% { opacity: 1; }
+  80% { left: 100%; opacity: 1; }
+  86%, 100% { left: 100%; opacity: 0; }
+}
+/* ikon menyala saat cahaya tiba (delay per langkah diatur di JSX) */
+.step-pulse {
+  animation: step-pulse 3.6s ease-out infinite;
+}
+@keyframes step-pulse {
+  0%, 100% { box-shadow: 0 0 30px -8px rgba(34, 211, 238, 0.6); border-color: rgba(34, 211, 238, 0.3); transform: scale(1); }
+  8% { box-shadow: 0 0 0 6px rgba(34, 211, 238, 0.18), 0 0 46px -4px rgba(34, 211, 238, 0.95); border-color: rgba(103, 232, 249, 0.9); transform: scale(1.06); }
+  25% { box-shadow: 0 0 30px -8px rgba(34, 211, 238, 0.6); border-color: rgba(34, 211, 238, 0.3); transform: scale(1); }
+}
