@@ -174,6 +174,17 @@ jantung yang menyatu dalam satu mesh dinding jantung) tidak disorot; aplikasi me
 lokasinya dengan titik hotspot. Logika tampilannya ada di `src/features/anatomy/three/modelLook.js` dan dipakai
 bersama oleh viewer 3D dan AR.
 
+### Gambar kartu organ
+
+Gambar di kartu organ (`public/images/organs/<id>.webp`) adalah render dari model GLB asli, bukan gambar ilustrasi. Setelah mengganti model, buat ulang dengan:
+
+```bash
+npm run thumbs            # semua organ
+npm run thumbs -- heart   # satu organ
+```
+
+Skrip `scripts/render-thumbnails.mjs` menjalankan Vite + Playwright (Chromium) dan merender `scripts/thumbs/index.html` dengan latar transparan. Sudut pandang per organ diatur di `VIEWS`. Bila gambar tidak ada, kartu otomatis kembali ke ilustrasi SVG.
+
 ### Animasi ilustratif (jantung & paru-paru)
 
 `src/features/anatomy/three/organMotion.js` menggerakkan model GLB asli dengan transformasi sederhana: jantung mengecil-membesar dengan siklus 1,2 detik (sistol atrium → sistol ventrikel → diastol), paru-paru mengembang-mengempis dengan siklus 5 detik (inspirasi → ekspirasi; trakea diam). Tampil di viewer 3D dengan label **"Ilustrasi · bukan simulasi fisiologis"** — bentuk & besar gerakan dibesar-besarkan agar terlihat, bukan hasil pengukuran. Organ lain belum punya animasi; tambahkan entri baru di `MOTIONS` pada file tersebut.

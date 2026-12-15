@@ -1,10 +1,14 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Box, ScanLine } from 'lucide-react';
 import OrganIllustration from '../../components/illustrations/OrganIllustration.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { categoryLabel } from '../../data/categories.js';
+import { organThumbnail } from '../../config/assets.js';
 
 export default function OrganCard({ organ, compact = false, visited = false }) {
+  // Gambar render model 3D asli; bila file belum ada, kembali ke ilustrasi SVG.
+  const [thumbFailed, setThumbFailed] = useState(false);
   return (
     <article className="card-av group relative flex flex-col overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-pulse-400/30 hover:shadow-[0_20px_60px_-25px_rgba(34,211,238,0.45)]">
       <Link to={`/organ/${organ.id}`} className="relative block overflow-hidden" tabIndex={-1} aria-hidden="true">
@@ -13,7 +17,22 @@ export default function OrganCard({ organ, compact = false, visited = false }) {
             className="absolute inset-0 opacity-60 transition-opacity duration-300 group-hover:opacity-100"
             style={{ background: `radial-gradient(60% 60% at 50% 55%, ${organ.accent}33, transparent 70%)` }}
           />
-          <OrganIllustration organ={organ} className="relative mx-auto h-full w-auto p-5 transition-transform duration-500 group-hover:scale-105" />
+          <div className="absolute inset-x-[18%] bottom-[9%] h-[10%] rounded-[50%] blur-xl" style={{ background: `${organ.accent}40` }} />
+          {thumbFailed ? (
+            <OrganIllustration organ={organ} className="relative mx-auto h-full w-auto p-5 transition-transform duration-500 group-hover:scale-105" />
+          ) : (
+            <img
+              src={organThumbnail(organ.id)}
+              alt=""
+              width={800}
+              height={600}
+              loading="lazy"
+              decoding="async"
+              onError={() => setThumbFailed(true)}
+              className="relative h-full w-full object-contain p-3 drop-shadow-[0_18px_30px_rgba(0,0,0,0.55)] transition-transform duration-500 group-hover:scale-[1.06] group-hover:-rotate-1"
+            />
+          )}
+          <span className="absolute bottom-2.5 right-3 rounded-md bg-ink-950/60 px-1.5 py-0.5 text-[10px] font-medium text-slate-400 backdrop-blur">Model 3D</span>
         </div>
       </Link>
       <div className="flex flex-1 flex-col p-5">
