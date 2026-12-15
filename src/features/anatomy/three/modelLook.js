@@ -13,6 +13,8 @@ import * as THREE from 'three';
 const HIGHLIGHT = new THREE.Color('#22d3ee');
 const XRAY_OPACITY = 0.18;
 const DIM_OPACITY = 0.1;
+/** Kecerahan bagian lain saat ada sorotan tanpa mode transparan (tetap padat, hanya digelapkan). */
+const DIM_SHADE = 0.28;
 
 /** Menyiapkan model: menyalin material per mesh agar bisa diubah sendiri-sendiri. */
 export function prepareModel(root) {
@@ -28,6 +30,7 @@ export function prepareModel(root) {
       layer: data.layer ?? 'shell',
       base: {
         opacity: material.opacity,
+        color: material.color ? material.color.clone() : null,
         transparent: material.transparent,
         side: material.side,
         emissive: material.emissive ? material.emissive.clone() : null,
@@ -84,12 +87,21 @@ export function makeCutPlane(look, axis, amount) {
 export function applyLook(look, { highlight = null, xray = false, clip = null } = {}) {
   if (!look) return;
   const selected = highlight?.length ? new Set(highlight) : null;
+  const selectedInner = Boolean(selected) && look.entries.some((e) => e.layer === 'inner' && selected.has(e.fma));
   for (const e of look.entries) {
     const m = e.mesh.material;
     const isSelected = selected?.has(e.fma) ?? false;
     let opacity = e.base.opacity;
     if (xray && e.layer === 'shell') opacity = Math.min(opacity, XRAY_OPACITY);
-    if (selected) opacity = isSelected ? 1 : Math.min(opacity, DIM_OPACITY);
+    // Sorotan: bagian lain dibuat tembus pandang hanya bila mode transparan aktif
+    // (atau bila bagian yang disorot berada di dalam, mis. katup, sehingga tak terlihat tanpa itu).
+    // Tanpa mode transparan bagian lain tetap padat dan hanya digelapkan.
+    const seeThrough = xray || selectedInner;
+    if (selected) opacity = isSelected ? 1 : seeThrough ? Math.min(opacity, DIM_OPACITY) : opacity;
+    if (m.color && e.base.color) {
+      m.color.copy(e.base.color);
+      if (selected && !isSelected && !seeThrough) m.color.multiplyScalar(DIM_SHADE);
+    }
 
     const transparent = opacity < 1 || e.base.transparent;
     const side = clip ? THREE.DoubleSide : e.base.side;

@@ -171,7 +171,8 @@ seperti katup jantung, otot papilaris, duktus pankreatikus, struktur dalam otak)
 `hotspot_<id>` menyimpan `parts`, yaitu daftar mesh yang disorot saat hotspot dipilih. Pemetaannya diatur di
 `hotspotParts` per organ dalam `scripts/build-models.mjs`. Bagian yang tidak dipisahkan di dataset (mis. ruang-ruang
 jantung yang menyatu dalam satu mesh dinding jantung) tidak disorot; aplikasi menjelaskan hal ini dan tetap menandai
-lokasinya dengan titik hotspot. Logika tampilannya ada di `src/features/anatomy/three/modelLook.js` dan dipakai
+lokasinya dengan titik hotspot. Saat bagian disorot, bagian lain digelapkan tetapi tetap padat; bila mode transparan
+aktif (atau bagian yang disorot adalah struktur dalam), bagian lain dibuat tembus pandang. Logika tampilannya ada di `src/features/anatomy/three/modelLook.js` dan dipakai
 bersama oleh viewer 3D dan AR.
 
 ### Gambar kartu organ
