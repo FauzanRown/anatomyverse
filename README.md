@@ -32,7 +32,7 @@ Platform edukasi anatomi tubuh manusia berbasis **3D dan WebAR**. Tanpa login da
 | Healthy vs Unhealthy | `/compare?organ=id` | Perbandingan visual konseptual, perubahan struktur, faktor risiko, pencegahan, disclaimer medis |
 | Quiz | `/quiz` | Pilihan ganda per organ, *Tebak Bagian Organ*, feedback langsung, progress bar, skor akhir, pembahasan, badge, riwayat (LocalStorage) |
 | Glosarium | `/glossary?organ=id` | 136 istilah medis Indonesia / Inggris / Latin, pencarian lintas bahasa (tanpa peduli aksen), filter kategori & organ, indeks huruf, tautan ke organ terkait |
-| About & Guide | `/about` | Tentang & tujuan, panduan AR, persyaratan perangkat, **tabel status aset**, referensi, tim (placeholder) |
+| About & Guide | `/about` | Tentang & tujuan, panduan AR, persyaratan perangkat, referensi, tim (placeholder) |
 
 Sifat penting:
 

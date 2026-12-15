@@ -1,10 +1,6 @@
-import { useEffect, useState } from 'react';
-import { BookMarked, Camera, CheckCircle2, Cpu, ExternalLink, FolderCog, Globe, Goal, HelpCircle, Loader2, Smartphone, Users, XCircle } from 'lucide-react';
-import { ORGANS } from '../data/organs/index.js';
+import { BookMarked, Camera, CheckCircle2, Cpu, ExternalLink, Globe, Goal, HelpCircle, Smartphone, Users } from 'lucide-react';
 import { REFERENCES } from '../data/references.js';
 import { TEAM, PROJECT_INFO } from '../data/team.js';
-import { AR_CONFIG, assetUrl } from '../config/assets.js';
-import { checkAsset } from '../services/assetService.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import Button from '../components/ui/Button.jsx';
 import { Notice } from '../components/ui/States.jsx';
@@ -38,7 +34,7 @@ export default function AboutPage() {
       </header>
 
       <nav aria-label="Daftar isi" className="no-scrollbar -mx-4 mt-8 flex gap-2 overflow-x-auto px-4">
-        {[['goals', 'Tujuan'], ['guide', 'Cara menggunakan AR'], ['requirements', 'Persyaratan'], ['assets', 'Status aset'], ['references', 'Referensi'], ['team', 'Tim']].map(([id, label]) => (
+        {[['goals', 'Tujuan'], ['guide', 'Cara menggunakan AR'], ['requirements', 'Persyaratan'], ['references', 'Referensi'], ['team', 'Tim']].map(([id, label]) => (
           <a key={id} href={`#${id}`} className="shrink-0 rounded-full border border-white/10 px-4 py-2 text-sm text-slate-300 hover:border-pulse-400/40 hover:text-white">
             {label}
           </a>
@@ -84,7 +80,6 @@ export default function AboutPage() {
           </div>
         </Section>
 
-        <AssetStatusSection />
 
         <Section id="references" icon={BookMarked} title="Referensi ilmiah" className="lg:col-span-2">
           <ol className="grid gap-3 md:grid-cols-2">
@@ -129,20 +124,6 @@ export default function AboutPage() {
   );
 }
 
-
-function StatusIcon({ ok }) {
-  if (ok === null || ok === undefined) return <Loader2 className="h-4 w-4 animate-spin text-slate-500" aria-label="Memeriksa" />;
-  return ok ? <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-label="Tersedia" /> : <XCircle className="h-4 w-4 text-rose-400" aria-label="Belum tersedia" />;
-}
-
-function StatusCell({ ok, path, fallback }) {
-  return (
-    <span className="flex items-center gap-2" title={path}>
-      <StatusIcon ok={ok} />
-      <span className="text-xs">{ok === undefined ? '…' : ok ? 'Tersedia' : fallback ? `Belum (fallback: ${fallback})` : 'Belum tersedia'}</span>
-    </span>
-  );
-}
 
 function Section({ id, icon: Icon, title, children, className }) {
   return (
