@@ -5,30 +5,10 @@
  * Sudut pandang per organ dapat diatur di VIEWS di bawah.
  */
 import { mkdir } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { createServer } from 'vite';
-import { execSync } from 'node:child_process';
-import { createRequire } from 'node:module';
 import sharp from 'sharp';
+import { ROOT as root, startRenderer } from './lib/browser.mjs';
 
-// Playwright tidak dijadikan dependensi proyek (ukurannya besar); dipakai dari instalasi lokal atau global.
-async function loadChromium() {
-  try {
-    return (await import('playwright')).chromium;
-  } catch {
-    try {
-      const globalRoot = execSync('npm root -g').toString().trim();
-      return createRequire(path.join(globalRoot, 'noop.js'))('playwright').chromium;
-    } catch {
-      console.error('Playwright belum terpasang. Jalankan: npm i -g playwright && npx playwright install chromium');
-      process.exit(1);
-    }
-  }
-}
-const chromium = await loadChromium();
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = path.join(root, 'public/images/organs');
 
 // yaw = putaran model (derajat), pitch = kamera sedikit dari atas, fit = seberapa penuh bingkai
@@ -48,10 +28,7 @@ const H = 600;
 const only = process.argv.slice(2);
 const ids = only.length ? only : Object.keys(VIEWS);
 
-const server = await createServer({ root, logLevel: 'error', server: { port: 5199, strictPort: false } });
-await server.listen();
-const base = server.resolvedUrls.local[0];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const { base, browser, close } = await startRenderer();
 await mkdir(outDir, { recursive: true });
 
 try {
@@ -71,6 +48,5 @@ try {
     await page.close();
   }
 } finally {
-  await browser.close();
-  await server.close();
+  await close();
 }

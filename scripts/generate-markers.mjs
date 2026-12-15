@@ -2,23 +2,28 @@
  * Membuat gambar marker AR untuk setiap organ lalu mengompilasinya menjadi
  * public/markers/targets.mind menggunakan compiler offline MindAR.
  *
- *   npm run markers            → buat gambar + kompilasi
- *   npm run markers -- --compile-only   → kompilasi gambar yang sudah ada (mis. marker buatan sendiri)
+ *   npm run markers                      → marker standar hitam-putih (dipakai saat ini) + kompilasi
+ *   npm run markers -- --colorful        → marker berwarna bergambar (scripts/markers/marker.js, butuh Playwright)
+ *   npm run markers -- --compile-only    → kompilasi gambar yang sudah ada (mis. marker buatan sendiri)
+ *   npm run markers -- --render-only     → hanya buat gambar, tanpa kompilasi (pratinjau)
  *
- * Urutan target di file .mind mengikuti `assets.ar.targetIndex` pada data organ.
- * Gambar dibuat secara prosedural (pola acak ber-seed, kontras tinggi, tidak simetris)
+ * Marker standar dibuat secara prosedural (pola acak ber-seed, kontras tinggi, tidak simetris)
  * karena MindAR membutuhkan banyak titik fitur unik agar pelacakan stabil.
+ * Urutan target di file .mind mengikuti `assets.ar.targetIndex` pada data organ.
  */
 import { mkdir, writeFile, access } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { createCanvas, loadImage } from 'canvas';
+import sharp from 'sharp';
 import { ORGANS, MARKER_MAP } from '../src/data/organs/index.js';
+import { ROOT, startRenderer } from './lib/browser.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = resolve(ROOT, 'public');
-const SIZE = 768;
+const SIZE = 1024; // marker berwarna
+const PLAIN_SIZE = 768; // marker standar
+const colorful = process.argv.includes('--colorful');
 const compileOnly = process.argv.includes('--compile-only');
+const renderOnly = process.argv.includes('--render-only'); // pratinjau desain tanpa kompilasi
 
 function mulberry32(seed) {
   let a = seed;
@@ -38,10 +43,10 @@ function hashString(s) {
 }
 
 function drawMarker(organ) {
-  const canvas = createCanvas(SIZE, SIZE);
+  const canvas = createCanvas(PLAIN_SIZE, PLAIN_SIZE);
   const ctx = canvas.getContext('2d');
   // desain dibuat pada kanvas 1024 lalu diskalakan ke SIZE
-  ctx.scale(SIZE / 1024, SIZE / 1024);
+  ctx.scale(PLAIN_SIZE / 1024, PLAIN_SIZE / 1024);
   const rand = mulberry32(hashString(organ.assets.ar.markerId));
   const ink = ['#050b1a', '#0b1733', '#12224a', '#1c3163'];
 
@@ -110,6 +115,33 @@ function drawMarker(organ) {
   return canvas.toBuffer('image/png');
 }
 
+async function renderPlainMarkers() {
+  for (const organ of ORGANS) {
+    const out = resolve(PUBLIC, organ.assets.ar.markerImage.replace(/^\//, ''));
+    await writeFile(out, drawMarker(organ));
+    console.log(`✓ gambar marker: public${organ.assets.ar.markerImage}`);
+  }
+}
+
+async function renderMarkers() {
+  const { base, browser, close } = await startRenderer();
+  try {
+    for (const organ of ORGANS) {
+      const page = await browser.newPage({ viewport: { width: SIZE, height: SIZE } });
+      page.on('pageerror', (e) => console.error(`[${organ.id}]`, e.message));
+      await page.goto(`${base}scripts/markers/index.html?organ=${organ.id}`);
+      await page.waitForFunction(() => window.__done, null, { timeout: 60000 });
+      const png = await page.locator('#marker').screenshot({ type: 'png' });
+      const out = resolve(PUBLIC, organ.assets.ar.markerImage.replace(/^\//, ''));
+      await sharp(png).png({ compressionLevel: 9 }).toFile(out);
+      console.log(`✓ gambar marker: public${organ.assets.ar.markerImage}`);
+      await page.close();
+    }
+  } finally {
+    await close();
+  }
+}
+
 async function exists(p) {
   try {
     await access(p);
@@ -123,13 +155,8 @@ async function main() {
   const imagesDir = resolve(PUBLIC, 'markers/images');
   await mkdir(imagesDir, { recursive: true });
 
-  if (!compileOnly) {
-    for (const organ of ORGANS) {
-      const out = resolve(PUBLIC, organ.assets.ar.markerImage.replace(/^\//, ''));
-      await writeFile(out, drawMarker(organ));
-      console.log(`✓ gambar marker: public${organ.assets.ar.markerImage}`);
-    }
-  }
+  if (!compileOnly) await (colorful ? renderMarkers() : renderPlainMarkers());
+  if (renderOnly) return;
 
   // validasi indeks berurutan 0..n-1
   MARKER_MAP.forEach((m, i) => {

@@ -5,7 +5,7 @@ import {
   Printer, RotateCcw, RotateCw, Rotate3d, ScanLine, Sun, Target, XCircle,
 } from 'lucide-react';
 import { AR_CONFIG, assetUrl } from '../config/assets.js';
-import { getOrgan, MARKER_MAP, ORGANS } from '../data/organs/index.js';
+import { getOrgan, ORGANS } from '../data/organs/index.js';
 import { startArSession, preflightCamera } from '../features/ar-scanner/arSession.js';
 import { useAssetStatus } from '../hooks/useAssetStatus.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
@@ -495,29 +495,6 @@ export default function ArScannerPage() {
             </select>
           </section>
 
-          <section className="card-av p-5" aria-labelledby="map-title">
-            <h2 id="map-title" className="text-base font-semibold">Mapping marker → organ</h2>
-            <div className="mt-3 overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="text-xs uppercase tracking-wider text-slate-500">
-                  <tr>
-                    <th className="py-2 pr-3 font-semibold">Index</th>
-                    <th className="py-2 pr-3 font-semibold">Marker ID</th>
-                    <th className="py-2 font-semibold">Organ</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/5 text-slate-300">
-                  {MARKER_MAP.map((m) => (
-                    <tr key={m.markerId}>
-                      <td className="py-2 pr-3 font-mono text-pulse-300">{m.targetIndex}</td>
-                      <td className="py-2 pr-3 font-mono text-xs">{m.markerId}</td>
-                      <td className="py-2">{getOrgan(m.organId).name}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
         </aside>
       </div>
     </div>
