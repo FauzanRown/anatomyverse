@@ -40,7 +40,7 @@ export default function HomePage() {
               Explore The <span className="text-gradient">Human Body</span> in 3D
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
-              AnatomyVerse adalah platform belajar anatomi interaktif berbasis Augmented Reality. Jelajahi organ tubuh manusia dalam 3D, sentuh setiap bagiannya, dengarkan narasi, dan bawa organ ke dunia nyata lewat kamera — langsung dari browser, tanpa login.
+              AnatomyVerse adalah platform belajar anatomi interaktif berbasis Augmented Reality. Jelajahi organ tubuh manusia dalam 3D, sentuh setiap bagiannya, dengarkan narasi, dan bawa organ ke dunia nyata lewat kamera.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button to="/organ/heart" size="lg" iconRight={ArrowRight}>
