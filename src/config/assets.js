@@ -43,3 +43,18 @@ export const AUDIO_CONFIG = {
   speechLang: 'id-ID',
   rates: [0.75, 1, 1.25],
 };
+
+/**
+ * Sumber model 3D. Model di public/models/*.glb dibangun dengan `npm run models`
+ * dari BodyParts3D; lisensi CC BY-SA mewajibkan atribusi ini ditampilkan.
+ */
+export const MODEL_SOURCES = {
+  bodyparts3d: {
+    name: 'BodyParts3D',
+    holder: 'The Database Center for Life Science (DBCLS)',
+    license: 'CC BY-SA 2.1 Japan',
+    url: 'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en',
+    note: 'Mesh berasal dari data MRI satu tubuh pria dewasa, disederhanakan agar ringan di browser. Warna mengikuti konvensi atlas (arteri merah, vena biru), bukan warna jaringan asli.',
+  },
+};

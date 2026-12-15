@@ -62,7 +62,7 @@ export default {
       { name: 'Penyakit ginjal polikistik (polycystic kidney disease)', description: 'Kelainan genetik dengan banyak kista berisi cairan di ginjal.' },
     ],
   },
-  references: ['openstax', 'guyton', 'grays', 'niddkKidney'],
+  references: ['openstax', 'guyton', 'grays', 'niddkKidney', 'bodyparts3d'],
 
   hotspots: [
     { id: 'cortex', name: 'Korteks Ginjal', description: 'Lapisan terluar ginjal di bawah kapsul.', function: 'Tempat sebagian besar glomerulus menyaring darah.', position: [-1.0, 0.25, 0.12] },
@@ -74,7 +74,7 @@ export default {
   ],
 
   assets: {
-    model: { src: '/models/kidneys.glb', rotation: [0, 0, 0], scale: 1 },
+    model: { src: '/models/kidneys.glb', rotation: [0, 0, 0], scale: 1, source: 'bodyparts3d' },
     ar: { markerId: 'marker-kidneys', targetIndex: 2, markerImage: '/markers/images/marker-kidneys.png', scale: 0.36, position: [0, 0, 0], rotation: [0, 0, 0] },
     audio: { basePath: '/audio/kidneys' },
   },

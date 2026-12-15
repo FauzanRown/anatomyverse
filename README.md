@@ -12,7 +12,7 @@ Platform edukasi anatomi tubuh manusia berbasis **3D dan WebAR**. Tanpa login da
 2. [Instalasi & menjalankan](#instalasi--menjalankan)
 3. [Struktur proyek](#struktur-proyek)
 4. [Mengedit konten organ](#mengedit-konten-organ)
-5. [Menambahkan model 3D (GLB)](#menambahkan-model-3d-glb)
+5. [Model 3D organ (GLB)](#model-3d-organ-glb)
 6. [Membuat marker AR](#membuat-marker-ar)
 7. [Menambahkan audio narator](#menambahkan-audio-narator)
 8. [Status aset saat ini](#status-aset-saat-ini)
@@ -117,17 +117,63 @@ Tidak ada panel admin pada tahap ini; seluruh konten dipisahkan dalam file data 
 
 Untuk menambah organ baru: buat file baru di `src/data/organs/`, daftarkan di `src/data/organs/index.js`, tambahkan soal di `quiz.js`, dan (opsional) bentuk ilustrasi di `src/components/illustrations/OrganIllustration.jsx` serta placeholder 3D di `src/features/anatomy/three/placeholderModels.js`.
 
-## Menambahkan model 3D (GLB)
+## Model 3D organ (GLB)
 
-1. Siapkan model organ dalam format **`.glb`** (glTF biner). Model terkompresi **Draco** juga didukung.
-   Sumber model harus memiliki lisensi yang mengizinkan penggunaan (mis. CC BY), dan cantumkan atribusinya.
-2. Simpan dengan nama sesuai konfigurasi, misalnya `public/models/heart.glb`. Path diatur di `assets.model.src` pada file organ.
-3. Tidak perlu mengubah kode: aplikasi memeriksa keberadaan file saat runtime. Jika file ada, label "Placeholder skematis" berganti menjadi "Model GLB".
-4. Model otomatis **dipusatkan dan diskalakan** agar dimensi terbesarnya `2.4` unit (`MODEL_NORMALIZED_SIZE` di `src/config/assets.js`). Gunakan `assets.model.rotation` (radian) dan `assets.model.scale` jika orientasi atau ukuran perlu disesuaikan.
-5. **Animasi:** jika GLB berisi animation clip (mis. detak jantung), tombol *Animasi model* (Play/Pause/Reset) muncul otomatis di viewer.
-6. **Menyesuaikan hotspot:** buka `/organ/<id>?debug=hotspots`, klik titik pada permukaan model; koordinat tampil di layar dan di console. Salin nilainya ke `position` hotspot.
+Model di `public/models/*.glb` **sudah tersedia** untuk kedelapan organ. Model dibangun dari dataset
+anatomi terbuka **BodyParts3D** (Database Center for Life Science, Jepang), yang berasal dari data MRI
+satu tubuh pria dewasa.
 
-Tips: jaga ukuran file < 5 MB (gunakan `gltf-transform optimize` atau Draco) agar cepat dimuat di ponsel.
+| Organ | Bagian yang disertakan | Ukuran |
+|---|---|---|
+| Jantung | dinding jantung, arteri & vena koroner, aorta asendens & arkus, arteri & vena pulmonalis, vena kava | ± 480 KB |
+| Paru-paru | 5 lobus, trakea, bronkus | ± 510 KB |
+| Ginjal | ginjal kanan/kiri, kelenjar adrenal, arteri & vena renalis, ureter (dipotong) | ± 320 KB |
+| Hati | hati, kantong empedu, arteri hepatika komunis, vena kava inferior | ± 230 KB |
+| Otak | 73 struktur (girus korteks, serebelum, batang otak, struktur dalam) | ± 910 KB |
+| Lambung | lambung, esofagus bawah, awal duodenum | ± 80 KB |
+| Usus | duodenum, jejunum, ileum, kolon, taenia, apendiks, rektum | ± 590 KB |
+| Pankreas | pankreas, duodenum | ± 150 KB |
+
+### Lisensi & atribusi (wajib)
+
+> BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution-Share Alike 2.1 Japan.
+> Mitsuhashi N, dkk. *BodyParts3D: 3D structure database for anatomical concepts.* Nucleic Acids Res. 2009;37:D782–5.
+
+Atribusi ini ditampilkan otomatis di bawah viewer 3D dan di halaman About → Referensi. File GLB merupakan
+karya turunan (dikonversi, dipotong, disederhanakan, diberi warna), sehingga **file model** juga berlisensi
+**CC BY-SA 2.1 JP**. Jangan menghapus atribusi bila aplikasi dipublikasikan.
+
+### Membangun ulang model
+
+```bash
+npm run models                 # semua organ
+npm run models -- heart brain  # organ tertentu
+```
+
+Skrip `scripts/build-models.mjs` akan:
+
+1. mengunduh mesh STL BodyParts3D (mirror GitHub, commit dipatok) ke `.cache/bodyparts3d/`,
+2. mengubah koordinat (mm, Z ke atas) menjadi glTF (meter, Y ke atas, anterior menghadap kamera),
+3. memotong pembuluh/saluran yang terlalu panjang, menyederhanakan mesh sesuai anggaran segitiga per organ,
+   lalu mengompresinya (meshopt + quantization),
+4. menyisipkan node `hotspot_<id>` di permukaan bagian anatomi yang sesuai. Viewer membaca node ini sehingga
+   posisi hotspot selalu cocok dengan model. Posisi `position` di file data organ hanya dipakai untuk placeholder.
+
+Bagian yang disertakan, warna, anggaran segitiga, dan aturan penempatan hotspot diatur di objek `ORGANS`
+dalam skrip tersebut.
+
+### Mengganti dengan model lain
+
+1. Siapkan model `.glb` (Draco dan meshopt didukung) dengan lisensi yang mengizinkan, lalu cantumkan atribusinya.
+2. Simpan dengan nama sesuai `assets.model.src` (mis. `public/models/heart.glb`). Ubah atau hapus `assets.model.source`
+   di file organ agar atribusi yang tampil sesuai (daftar sumber ada di `MODEL_SOURCES`, `src/config/assets.js`).
+3. Model otomatis **dipusatkan dan diskalakan** ke `2.4` unit (`MODEL_NORMALIZED_SIZE`). Gunakan `assets.model.rotation`
+   (radian) dan `assets.model.scale` bila perlu.
+4. **Hotspot:** tambahkan node kosong bernama `hotspot_<id>` di model (mis. lewat Blender), atau buka
+   `/organ/<id>?debug=hotspots`, klik permukaan model, lalu salin koordinatnya ke `position` hotspot.
+5. **Animasi:** jika GLB berisi animation clip, tombol *Animasi model* (Play/Pause/Reset) muncul otomatis.
+
+Tips: jaga ukuran file < 5 MB agar cepat dimuat di ponsel.
 
 ## Membuat marker AR
 
@@ -205,7 +251,7 @@ Teks naskah untuk perekaman dapat diambil dari tombol *Tampilkan transkrip lengk
 |---|---|
 | Konten 8 organ, hotspot, kuis, perbandingan | ✅ Tersedia |
 | Marker AR (`targets.mind` + 8 gambar) | ✅ Tersedia (dibuat oleh `npm run markers`) |
-| Model GLB organ | ❌ **Belum tersedia** → viewer & AR menampilkan placeholder skematis berlabel |
+| Model GLB organ (8) | ✅ Tersedia — dari BodyParts3D (CC BY-SA 2.1 JP), dibuat oleh `npm run models` |
 | Rekaman audio narator | ❌ **Belum tersedia** → fallback Web Speech API |
 
 Status aktual juga dapat dicek di halaman **About → Status aset** yang memeriksa file di server secara langsung.
@@ -222,6 +268,7 @@ Jika di-deploy pada sub-path (mis. GitHub Pages `/anatomyverse/`), set `base` di
 ## Catatan & keterbatasan
 
 - Konten disusun untuk **edukasi umum**, bukan diagnosis medis. Sebaiknya ditinjau reviewer medis sebelum digunakan secara formal.
-- Placeholder 3D dan ilustrasi SVG **bukan representasi anatomi yang akurat**; simulasi jantung/paru/ginjal adalah ilustrasi skematis yang diperlambat, bukan simulasi fisiologis.
+- Model 3D berasal dari **satu individu** (pria dewasa) dan disederhanakan, sehingga variasi anatomi antarindividu tidak terwakili. Pada model otak beberapa girus (mis. girus frontal inferior dan orbital) tidak tersedia di dataset, sehingga ada celah yang memperlihatkan struktur dalam. Warna mengikuti konvensi atlas.
+- Placeholder 3D (bila model dihapus) dan ilustrasi SVG **bukan representasi anatomi yang akurat**; simulasi jantung/paru/ginjal adalah ilustrasi skematis yang diperlambat, bukan simulasi fisiologis.
 - MindAR (± 1,3 MB, termasuk TensorFlow.js) hanya diunduh saat pengguna menekan **Start AR**.
 - Progres, skor, dan badge disimpan di LocalStorage perangkat; menghapus data browser akan mereset progres.

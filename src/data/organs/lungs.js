@@ -63,7 +63,7 @@ export default {
       { name: 'Kanker paru (lung cancer)', description: 'Pertumbuhan sel ganas di jaringan paru; merokok adalah faktor risiko utama.' },
     ],
   },
-  references: ['openstax', 'guyton', 'grays', 'whoCopd', 'medlineplus'],
+  references: ['openstax', 'guyton', 'grays', 'whoCopd', 'medlineplus', 'bodyparts3d'],
 
   hotspots: [
     { id: 'trachea', name: 'Trakea', description: 'Saluran udara utama berpenyangga cincin tulang rawan.', function: 'Mengalirkan udara dari laring menuju bronkus; lapisan mukus dan silia menyaring partikel.', position: [0, 1.25, 0.14] },
@@ -75,7 +75,7 @@ export default {
   ],
 
   assets: {
-    model: { src: '/models/lungs.glb', rotation: [0, 0, 0], scale: 1 },
+    model: { src: '/models/lungs.glb', rotation: [0, 0, 0], scale: 1, source: 'bodyparts3d' },
     ar: { markerId: 'marker-lungs', targetIndex: 1, markerImage: '/markers/images/marker-lungs.png', scale: 0.36, position: [0, 0, 0], rotation: [0, 0, 0] },
     audio: { basePath: '/audio/lungs' },
   },

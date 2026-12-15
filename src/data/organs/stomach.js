@@ -64,7 +64,7 @@ export default {
       { name: 'Kanker lambung (gastric cancer)', description: 'Keganasan pada dinding lambung; infeksi H. pylori kronis termasuk faktor risikonya.' },
     ],
   },
-  references: ['openstax', 'guyton', 'grays', 'niddkDigestive', 'niddkUlcer'],
+  references: ['openstax', 'guyton', 'grays', 'niddkDigestive', 'niddkUlcer', 'bodyparts3d'],
 
   hotspots: [
     { id: 'esophagus', name: 'Esofagus (bagian bawah)', description: 'Ujung bawah kerongkongan yang bermuara ke lambung.', function: 'Menyalurkan makanan ke lambung; sfingter esofagus bawah mencegah refluks.', position: [0, 1.25, 0.14] },
@@ -76,7 +76,7 @@ export default {
   ],
 
   assets: {
-    model: { src: '/models/stomach.glb', rotation: [0, 0, 0], scale: 1 },
+    model: { src: '/models/stomach.glb', rotation: [0, 0, 0], scale: 1, source: 'bodyparts3d' },
     ar: { markerId: 'marker-stomach', targetIndex: 5, markerImage: '/markers/images/marker-stomach.png', scale: 0.36, position: [0, 0, 0], rotation: [0, 0, 0] },
     audio: { basePath: '/audio/stomach' },
   },

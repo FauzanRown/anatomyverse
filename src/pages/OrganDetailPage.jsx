@@ -17,7 +17,7 @@ import { categoryLabel } from '../data/categories.js';
 import { markOrganVisited } from '../services/storage.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { useAssetStatus } from '../hooks/useAssetStatus.js';
-import { assetUrl } from '../config/assets.js';
+import { assetUrl, MODEL_SOURCES } from '../config/assets.js';
 import NotFoundPage from './NotFoundPage.jsx';
 
 export default function OrganDetailPage() {
@@ -81,6 +81,9 @@ function OrganDetail({ organ }) {
       <div className="mt-8 grid gap-6 lg:grid-cols-[1.15fr_1fr]">
         <div className="min-w-0 space-y-4 lg:sticky lg:top-20 lg:self-start">
           <OrganViewer organ={organ} selectedHotspotId={hotspotId} onSelectHotspot={setHotspotId} className="h-[420px] sm:h-[520px] lg:h-[580px]" />
+          {modelStatus === 'available' && MODEL_SOURCES[organ.assets.model.source] && (
+            <ModelCredit credit={MODEL_SOURCES[organ.assets.model.source]} />
+          )}
           {modelStatus === 'missing' && (
             <Notice tone="warn" icon={Lightbulb} title="Model GLB belum tersedia">
               Viewer menampilkan <strong>placeholder skematis</strong> yang hanya menunjukkan tata letak umum, bukan bentuk anatomi sebenarnya. Tambahkan file <code className="break-all rounded bg-black/30 px-1">public{organ.assets.model.src}</code> untuk menampilkan model 3D asli. Panduan ada di README.
@@ -170,5 +173,22 @@ function OrganDetail({ organ }) {
         </Link>
       </nav>
     </div>
+  );
+}
+
+/** Atribusi sumber model 3D (wajib untuk lisensi CC BY-SA). */
+function ModelCredit({ credit }) {
+  return (
+    <p className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs leading-relaxed text-slate-400">
+      Model 3D:{' '}
+      <a href={credit.url} target="_blank" rel="noreferrer" className="font-semibold text-pulse-300 underline-offset-2 hover:underline">
+        {credit.name}
+      </a>
+      , © {credit.holder}, lisensi{' '}
+      <a href={credit.licenseUrl} target="_blank" rel="noreferrer" className="text-pulse-300 underline-offset-2 hover:underline">
+        {credit.license}
+      </a>
+      . {credit.note}
+    </p>
   );
 }

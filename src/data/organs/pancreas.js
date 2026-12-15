@@ -63,7 +63,7 @@ export default {
       { name: 'Insufisiensi pankreas eksokrin (exocrine pancreatic insufficiency)', description: 'Kekurangan enzim pencernaan sehingga lemak sulit dicerna.' },
     ],
   },
-  references: ['openstax', 'guyton', 'grays', 'niddkPancreatitis', 'niddkDigestive'],
+  references: ['openstax', 'guyton', 'grays', 'niddkPancreatitis', 'niddkDigestive', 'bodyparts3d'],
 
   hotspots: [
     { id: 'head', name: 'Kaput Pankreas', description: 'Bagian terlebar di dalam lengkung huruf C duodenum.', function: 'Tempat duktus pankreatikus bersatu dengan saluran empedu sebelum bermuara ke duodenum.', position: [-0.85, -0.2, 0.4] },
@@ -76,7 +76,7 @@ export default {
   ],
 
   assets: {
-    model: { src: '/models/pancreas.glb', rotation: [0, 0, 0], scale: 1 },
+    model: { src: '/models/pancreas.glb', rotation: [0, 0, 0], scale: 1, source: 'bodyparts3d' },
     ar: { markerId: 'marker-pancreas', targetIndex: 7, markerImage: '/markers/images/marker-pancreas.png', scale: 0.36, position: [0, 0, 0], rotation: [0, 0, 0] },
     audio: { basePath: '/audio/pancreas' },
   },

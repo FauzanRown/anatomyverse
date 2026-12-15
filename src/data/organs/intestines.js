@@ -66,7 +66,7 @@ export default {
       { name: 'Kanker kolorektal (colorectal cancer)', description: 'Keganasan kolon atau rektum yang sering berawal dari polip.' },
     ],
   },
-  references: ['openstax', 'guyton', 'grays', 'niddkDigestive', 'nciColorectal'],
+  references: ['openstax', 'guyton', 'grays', 'niddkDigestive', 'nciColorectal', 'bodyparts3d'],
 
   hotspots: [
     { id: 'small-intestine', name: 'Usus Halus (jejunum & ileum)', description: 'Saluran berkelok-kelok di bagian tengah perut.', function: 'Pencernaan akhir dan penyerapan sebagian besar nutrien.', position: [0, 0.15, 0.28] },
@@ -79,7 +79,7 @@ export default {
   ],
 
   assets: {
-    model: { src: '/models/intestines.glb', rotation: [0, 0, 0], scale: 1 },
+    model: { src: '/models/intestines.glb', rotation: [0, 0, 0], scale: 1, source: 'bodyparts3d' },
     ar: { markerId: 'marker-intestines', targetIndex: 6, markerImage: '/markers/images/marker-intestines.png', scale: 0.36, position: [0, 0, 0], rotation: [0, 0, 0] },
     audio: { basePath: '/audio/intestines' },
   },

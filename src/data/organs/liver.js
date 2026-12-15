@@ -64,7 +64,7 @@ export default {
       { name: 'Batu empedu (cholelithiasis)', description: 'Endapan padat di kantong empedu yang dapat menyumbat saluran empedu.' },
     ],
   },
-  references: ['openstax', 'guyton', 'grays', 'niddkLiver'],
+  references: ['openstax', 'guyton', 'grays', 'niddkLiver', 'bodyparts3d'],
 
   hotspots: [
     { id: 'right-lobe', name: 'Lobus Kanan', description: 'Lobus terbesar hati di sisi kanan tubuh.', function: 'Menampung sebagian besar hepatosit untuk metabolisme dan detoksifikasi.', position: [-0.85, 0.2, 0.62] },
@@ -76,7 +76,7 @@ export default {
   ],
 
   assets: {
-    model: { src: '/models/liver.glb', rotation: [0, 0, 0], scale: 1 },
+    model: { src: '/models/liver.glb', rotation: [0, 0, 0], scale: 1, source: 'bodyparts3d' },
     ar: { markerId: 'marker-liver', targetIndex: 3, markerImage: '/markers/images/marker-liver.png', scale: 0.36, position: [0, 0, 0], rotation: [0, 0, 0] },
     audio: { basePath: '/audio/liver' },
   },

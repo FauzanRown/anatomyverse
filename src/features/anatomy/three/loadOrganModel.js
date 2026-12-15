@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { assetUrl, MODEL_NORMALIZED_SIZE } from '../../../config/assets.js';
 import { checkAsset } from '../../../services/assetService.js';
 import { buildPlaceholder } from './placeholderModels.js';
@@ -11,6 +12,8 @@ function getLoader() {
     loader = new GLTFLoader();
     // Dukungan model terkompresi Draco (decoder dibundel otomatis oleh Three.js r0.18x).
     loader.setDRACOLoader(new DRACOLoader());
+    // Model hasil scripts/build-models.mjs memakai kompresi EXT_meshopt_compression.
+    loader.setMeshoptDecoder(MeshoptDecoder);
   }
   return loader;
 }
@@ -26,6 +29,26 @@ export function normalizeObject(object, size = MODEL_NORMALIZED_SIZE) {
   wrapper.add(object);
   wrapper.scale.setScalar(size / max);
   return wrapper;
+}
+
+/**
+ * Membaca node kosong bernama "hotspot_<id>" di dalam GLB dan mengembalikan posisinya
+ * dalam ruang induk `root` (setelah normalisasi). Dengan begitu hotspot selalu menempel
+ * pada model, apa pun ukuran/posisi aslinya. Hotspot tanpa node memakai posisi di data organ.
+ */
+export function readHotspotNodes(root) {
+  const positions = {};
+  const parent = root.parent;
+  root.removeFromParent();
+  root.updateMatrixWorld(true);
+  root.traverse((node) => {
+    // GLTFLoader membuang karakter ":" dari node.name; nama asli tersimpan di userData.name
+    const name = node.userData?.name || node.name || '';
+    const match = name.match(/^hotspot[_:](.+)$/);
+    if (match) positions[match[1]] = node.getWorldPosition(new THREE.Vector3()).toArray();
+  });
+  if (parent) parent.add(root);
+  return positions;
 }
 
 /**
@@ -46,7 +69,7 @@ export async function loadOrganModel(organ, { onProgress } = {}) {
       if (cfg.rotation) scene.rotation.set(...cfg.rotation);
       const root = normalizeObject(scene);
       root.scale.multiplyScalar(cfg.scale ?? 1);
-      return { object: root, source: 'glb', animations: gltf.animations || [], clipsRoot: scene };
+      return { object: root, source: 'glb', animations: gltf.animations || [], clipsRoot: scene, hotspotPositions: readHotspotNodes(root) };
     } catch (err) {
       return {
         object: buildPlaceholder(organ),

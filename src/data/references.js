@@ -3,6 +3,12 @@
  * lewat properti `references` pada file datanya.
  */
 export const REFERENCES = {
+  bodyparts3d: {
+    title: 'BodyParts3D: 3D structure database for anatomical concepts (model 3D organ)',
+    author: 'Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K.',
+    publisher: 'Nucleic Acids Research 37:D782–D785, 2009 · Data © DBCLS, CC BY-SA 2.1 Japan',
+    url: 'https://doi.org/10.1093/nar/gkn613',
+  },
   openstax: {
     title: 'Anatomy and Physiology 2e',
     author: 'Betts JG, Young KA, Wise JA, dkk.',

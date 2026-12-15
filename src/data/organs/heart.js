@@ -64,7 +64,7 @@ export default {
       { name: 'Penyakit katup jantung (valvular heart disease)', description: 'Katup menyempit (stenosis) atau tidak menutup rapat (regurgitasi).' },
     ],
   },
-  references: ['openstax', 'guyton', 'grays', 'nhlbiHeart', 'whoCvd'],
+  references: ['openstax', 'guyton', 'grays', 'nhlbiHeart', 'whoCvd', 'bodyparts3d'],
 
   /** Posisi hotspot dalam ruang model ternormalisasi (lihat README > Hotspot). */
   hotspots: [
@@ -78,7 +78,7 @@ export default {
   ],
 
   assets: {
-    model: { src: '/models/heart.glb', rotation: [0, 0, 0], scale: 1 },
+    model: { src: '/models/heart.glb', rotation: [0, 0, 0], scale: 1, source: 'bodyparts3d' },
     ar: {
       markerId: 'marker-heart',
       targetIndex: 0,

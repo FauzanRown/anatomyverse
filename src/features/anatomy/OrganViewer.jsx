@@ -126,7 +126,7 @@ export default function OrganViewer({ organ, selectedHotspotId, onSelectHotspot,
       organ.hotspots.forEach((hs) => {
         const el = hotspotEls.current[hs.id];
         if (!el) return;
-        tmp.set(...hs.position);
+        tmp.set(...(ctx.hotspotPositions?.[hs.id] ?? hs.position));
         const world = tmp.clone();
         tmp.project(camera);
         const visible = tmp.z < 1 && Math.abs(tmp.x) <= 1.1 && Math.abs(tmp.y) <= 1.1;
@@ -163,6 +163,8 @@ export default function OrganViewer({ organ, selectedHotspotId, onSelectHotspot,
         return;
       }
       ctx.model = res.object;
+      // GLB dapat menyertakan node "hotspot_<id>" yang menggantikan posisi hotspot di data organ
+      ctx.hotspotPositions = res.hotspotPositions ?? null;
       scene.add(res.object);
       res.object.updateMatrixWorld(true);
       res.object.traverse((c) => {
@@ -307,7 +309,7 @@ export default function OrganViewer({ organ, selectedHotspotId, onSelectHotspot,
 
       {/* status */}
       <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-2">
-        {status === 'ready' && source === 'glb' && <Badge tone="green">Model GLB</Badge>}
+        {status === 'ready' && source === 'glb' && <Badge tone="green">Model 3D anatomi (GLB)</Badge>}
         {status === 'ready' && source === 'placeholder' && (
           <Badge tone="amber" icon={Info}>
             Placeholder skematis — bukan model anatomi akurat

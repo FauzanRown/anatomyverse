@@ -65,7 +65,7 @@ export default {
       { name: 'Cedera otak traumatis (traumatic brain injury)', description: 'Kerusakan otak akibat benturan atau guncangan keras.' },
     ],
   },
-  references: ['openstax', 'guyton', 'grays', 'nindsBrain', 'nindsStroke', 'azevedo2009'],
+  references: ['openstax', 'guyton', 'grays', 'nindsBrain', 'nindsStroke', 'azevedo2009', 'bodyparts3d'],
 
   hotspots: [
     { id: 'frontal', name: 'Lobus Frontal', description: 'Lobus terdepan serebrum, di belakang dahi.', function: 'Perencanaan, pengambilan keputusan, kepribadian, dan gerak sadar.', position: [0.98, 0.42, 0.48] },
@@ -77,7 +77,7 @@ export default {
   ],
 
   assets: {
-    model: { src: '/models/brain.glb', rotation: [0, 0, 0], scale: 1 },
+    model: { src: '/models/brain.glb', rotation: [0, 0, 0], scale: 1, source: 'bodyparts3d' },
     ar: { markerId: 'marker-brain', targetIndex: 4, markerImage: '/markers/images/marker-brain.png', scale: 0.36, position: [0, 0, 0], rotation: [0, 0, 0] },
     audio: { basePath: '/audio/brain' },
   },
