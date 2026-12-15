@@ -578,8 +578,107 @@ async function simplifyPerMesh(doc) {
   }
 }
 
-const keys = only.length ? only : Object.keys(ORGANS);
+/* ------------------------------------------------------ model tubuh utuh */
+// Kulit seluruh tubuh (FMA7163) + 8 organ pada posisi aslinya. Semua mesh BodyParts3D berasal dari
+// satu tubuh dengan sistem koordinat yang sama, jadi organ tidak perlu digeser.
+const SKIN_ID = 'FMA7163';
+const BODY_BUDGET = { skin: 36000, organ: 3200, brain: 5000, intestines: 5000 };
+
+async function buildBody() {
+  const doc = new Document();
+  const buffer = doc.createBuffer();
+  const scene = doc.createScene('body');
+  const root = doc.createNode('body-bodyparts3d');
+  scene.addChild(root);
+  const materials = new Map();
+  const material = (color) => {
+    if (!materials.has(color)) {
+      const c = color.match(/\w\w/g).map((h) => (parseInt(h, 16) / 255) ** 2.2);
+      materials.set(color, doc.createMaterial(color).setBaseColorFactor([...c, 1]).setRoughnessFactor(0.62).setMetallicFactor(0));
+    }
+    return materials.get(color);
+  };
+  const addMesh = (parent, name, pos, color, ratio, extras) => {
+    const prim = doc.createPrimitive()
+      .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(pos).setBuffer(buffer))
+      .setMaterial(material(color));
+    const mesh = doc.createMesh(name).addPrimitive(prim).setExtras({ ratio });
+    parent.addChild(doc.createNode(name).setMesh(mesh).setExtras(extras));
+  };
+  const concat = (arrs) => {
+    const out = new Float32Array(arrs.reduce((s, a) => s + a.length, 0));
+    let o = 0; for (const a of arrs) { out.set(a, o); o += a.length; }
+    return out;
+  };
+
+  const skin = parseStl(await loadStl(SKIN_ID));
+  const skinBox = bbox(vertices(skin));
+  addMesh(root, 'skin', skin, '#9fdcf0', Math.min(1, BODY_BUDGET.skin / (skin.length / 9)), { layer: 'skin', fma: SKIN_ID });
+
+  for (const [key, def] of Object.entries(ORGANS)) {
+    const parts = (key === 'brain' ? brainParts() : def.parts).filter((p) => !p.anchorOnly && p.layer !== 'inner');
+    const raw = {};
+    for (const p of parts) if (!raw[p.id]) raw[p.id] = parseStl(await loadStl(p.id));
+    const boxes = {};
+    for (const [name, cfg] of Object.entries(def.clipBoxes || {})) {
+      for (const id of cfg.ref) if (!raw[id]) raw[id] = parseStl(await loadStl(id));
+      const b = bbox([].concat(...cfg.ref.map((id) => vertices(raw[id]))));
+      boxes[name] = { min: sub(b.min, cfg.pad), max: add(b.max, [cfg.pad[0], cfg.pad[1] + (cfg.padTop || 0), cfg.pad[2]]) };
+    }
+    // satu mesh per warna supaya jumlah draw call kecil
+    const byColor = new Map();
+    const seen = new Set();
+    for (const p of parts) {
+      if (seen.has(p.id)) continue; seen.add(p.id);
+      const pos = clip(raw[p.id], p.clip ? boxes[p.clip] : null);
+      if (!pos.length) continue;
+      if (!byColor.has(p.color)) byColor.set(p.color, []);
+      byColor.get(p.color).push(pos);
+    }
+    const organNode = doc.createNode(key).setExtras({ organ: key });
+    root.addChild(organNode);
+    const merged = [...byColor.entries()].map(([color, arrs]) => [color, concat(arrs)]);
+    const total = merged.reduce((s, [, pos]) => s + pos.length / 9, 0);
+    const budget = BODY_BUDGET[key] ?? BODY_BUDGET.organ;
+    merged.forEach(([color, pos], i) => {
+      addMesh(organNode, `${key}-${i}`, pos, color, Math.min(1, Math.max(0.004, budget / total)), { organ: key });
+    });
+  }
+
+  await MeshoptSimplifier.ready;
+  await doc.transform(weld());
+  for (const mesh of doc.getRoot().listMeshes()) {
+    const ratio = mesh.getExtras().ratio ?? 1;
+    if (ratio < 1) for (const prim of mesh.listPrimitives()) simplifyPrimitive(prim, { simplifier: MeshoptSimplifier, ratio, error: 0.02, lockBorder: false });
+    mesh.setExtras({});
+  }
+  const finalTris = doc.getRoot().listMeshes().reduce((s, m) => s + m.listPrimitives().reduce((a, pr) => a + pr.getIndices().getCount() / 3, 0), 0);
+  for (const mesh of doc.getRoot().listMeshes()) mesh.listPrimitives().forEach((prim) => smoothNormals(doc, prim, buffer));
+  // pusatkan pada kotak tubuh
+  root.setTranslation(mul(skinBox.center, -1).map((v) => Number(v.toFixed(5))));
+  await doc.transform(
+    dedup(),
+    prune({ keepLeaves: true, keepAttributes: false }),
+    quantize({ quantizePosition: 14, quantizeNormal: 10 }),
+    meshopt({ encoder: MeshoptEncoder, level: 'medium' }),
+  );
+  doc.getRoot().setExtras({
+    source: 'BodyParts3D, (c) The Database Center for Life Science, licensed under CC BY-SA 2.1 Japan',
+    sourceUrl: 'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/',
+    modifications: 'Kulit tubuh + organ utama, konversi STL→glTF, penyederhanaan mesh (AnatomyVerse)',
+    license: 'CC BY-SA 2.1 JP',
+  });
+  doc.getRoot().getAsset().generator = 'AnatomyVerse build-models.mjs (glTF-Transform)';
+  await MeshoptEncoder.ready;
+  const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
+  const out = path.join(OUT_DIR, 'body.glb');
+  await io.write(out, doc);
+  console.log(`✔ body.glb  ${(fs.statSync(out).size / 1024).toFixed(0)} KB  ${Math.round(finalTris)} segitiga  tinggi ${skinBox.size[1].toFixed(2)} m`);
+}
+
+const keys = only.length ? only : [...Object.keys(ORGANS), 'body'];
 for (const key of keys) {
+  if (key === 'body') { await buildBody(); continue; }
   if (!ORGANS[key]) { console.error(`Organ tidak dikenal: ${key}`); process.exit(1); }
   await buildOrgan(key, ORGANS[key]);
 }

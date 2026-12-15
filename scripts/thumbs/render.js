@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { prepareBody } from '/src/features/anatomy/three/bodyLook.js';
 
 const q = new URLSearchParams(location.search);
 const organ = q.get('organ');
@@ -49,7 +50,12 @@ loader.load(
   `/models/${organ}.glb`,
   (gltf) => {
     const model = gltf.scene;
+    if (organ === 'body') {
+      const { skinMaterial } = prepareBody(model);
+      skinMaterial.uniforms.uScan.value = 0;
+    }
     model.traverse((o) => {
+      if (organ === 'body') return;
       // struktur dalam (katup, duktus, dll.) tidak terlihat dari luar — sembunyikan agar tidak menembus permukaan
       if (o.isMesh && o.userData?.layer === 'inner') o.visible = false;
       if (o.isMesh && o.material) {

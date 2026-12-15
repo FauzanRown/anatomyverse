@@ -25,7 +25,7 @@ Platform edukasi anatomi tubuh manusia berbasis **3D dan WebAR**. Tanpa login da
 
 | Halaman | Rute | Isi |
 |---|---|---|
-| Landing page | `/` | Hero dengan **pratinjau model 3D asli** (seret untuk memutar, pilih 8 organ, tautan Explore 3D/Scan AR; Three.js dimuat setelah halaman tampil), pengenalan, bagian **Cara belajar** (bento: 3D & hotspot, AR, animasi, Sehat vs Sakit, pencarian glosarium, narasi, kuis & badge), How It Works (`/#how-it-works`), **Kartu AR** (contoh kartu, unduh PDF, QR untuk mencoba dari HP), CTA, footer |
+| Landing page | `/` | Hero dengan **model tubuh manusia utuh** (kulit hologram + 8 organ di posisi aslinya, `public/models/body.glb`; seret untuk memutar, ketuk organ atau tombolnya untuk menyorot, tautan Explore 3D/Scan AR; Three.js dimuat setelah halaman tampil, `public/images/body.webp` sebagai gambar awal), pengenalan, bagian **Cara belajar** (bento: 3D & hotspot, AR, animasi, Sehat vs Sakit, pencarian glosarium, narasi, kuis & badge), How It Works (`/#how-it-works`), **Kartu AR** (contoh kartu, unduh PDF, QR untuk mencoba dari HP), CTA, footer |
 | Anatomy Explorer | `/explore` | 8 kartu organ, pencarian (nama ID/EN/Latin & nama bagian), filter kategori, empty state |
 | Detail organ / 3D Explorer | `/organ/:id` | Viewer Three.js (OrbitControls, reset kamera, zoom, rotasi otomatis), hotspot bernomor yang **menyorot bagian organ** saat diklik, **mode transparan** (struktur dalam terlihat) dan **mode potongan** (depan/samping/atas), panel informasi, tab *Anatomy Structure / Function / How It Works / Diseases*, **animasi ilustratif pada model asli** (jantung berdenyut, paru mengembang — Play/Pause/Reset, label tahap), Voice Narrator, fakta, referensi, simulasi |
 | AR Scanner | `/ar`, `/ar/:id` | MindAR + Three.js, izin kamera setelah tombol **Start AR**, status *searching/detected/lost*, **label bagian organ yang mengikuti model** (ketuk untuk menyorot & melihat fungsi), mode transparan, kontrol ukuran/rotasi/kemiringan, stop kamera, pemeriksaan prasyarat & aset |
@@ -150,6 +150,8 @@ karya turunan (dikonversi, dipotong, disederhanakan, diberi warna), sehingga **f
 ```bash
 npm run models                 # semua organ
 npm run models -- heart brain  # organ tertentu
+npm run models -- body         # model tubuh utuh untuk hero Home (kulit FMA7163 + organ)
+npm run thumbs -- body         # gambar awal hero (public/images/body.webp)
 ```
 
 Skrip `scripts/build-models.mjs` akan:
