@@ -6,6 +6,7 @@ const KEY = 'anatomyverse:v1';
 
 const DEFAULT_STATE = {
   visitedOrgans: [],
+  lastOrgan: null, // { id, at } organ terakhir yang dibuka (widget "Lanjutkan belajar")
   quizAttempts: [], // { id, mode, organId, score, total, date }
   bestScores: {}, // key: `${mode}:${organId}` → persentase terbaik
   arDetections: 0,
@@ -50,9 +51,11 @@ export function subscribe(fn) {
 }
 
 export function markOrganVisited(organId) {
-  return updateState((s) =>
-    s.visitedOrgans.includes(organId) ? s : { ...s, visitedOrgans: [...s.visitedOrgans, organId] },
-  );
+  return updateState((s) => ({
+    ...s,
+    visitedOrgans: s.visitedOrgans.includes(organId) ? s.visitedOrgans : [...s.visitedOrgans, organId],
+    lastOrgan: { id: organId, at: Date.now() },
+  }));
 }
 
 export function recordQuizAttempt({ mode, organId, score, total }) {

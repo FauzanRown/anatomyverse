@@ -7,6 +7,8 @@ import LearningShowcase from '../features/home/LearningShowcase.jsx';
 import { ORGANS } from '../data/organs/index.js';
 import { useInView } from '../hooks/useInView.js';
 import { cn } from '../utils/text.js';
+import Reveal from '../components/ui/Reveal.jsx';
+import ContinueLearning from '../components/ContinueLearning.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 
 const TOTAL_HOTSPOTS = ORGANS.reduce((n, o) => n + o.hotspots.length, 0);
@@ -64,7 +66,7 @@ export default function HomePage() {
       </section>
 
       {/* INTRO */}
-      <section className="container-av py-16" aria-labelledby="intro-title">
+      <Reveal as="section" className="container-av py-16" aria-labelledby="intro-title">
         <div className="card-av grid gap-10 overflow-hidden p-8 sm:p-10 lg:grid-cols-2">
           <div>
             <span className="eyebrow">Tentang aplikasi</span>
@@ -85,11 +87,11 @@ export default function HomePage() {
             </ul>
           </div>
         </div>
-      </section>
+      </Reveal>
 
       {/* CARA BELAJAR */}
       <section className="container-av py-16" aria-labelledby="learn-title">
-        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+        <Reveal className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <SectionHeading
             align="left"
             eyebrow="Cara belajar"
@@ -100,30 +102,36 @@ export default function HomePage() {
           <Button to="/explore" variant="secondary" iconRight={ArrowRight}>
             Lihat {ORGANS.length} organ
           </Button>
-        </div>
-        <LearningShowcase />
+        </Reveal>
+        <Reveal delay={120} threshold={0.08}>
+          <LearningShowcase />
+        </Reveal>
       </section>
 
       {/* HOW IT WORKS */}
       <section id="how-it-works" className="section-band scroll-mt-20 py-20" aria-labelledby="how-title">
         <div className="container-av">
-          <SectionHeading eyebrow="How it works" title="Tiga langkah menuju AR" id="how-title" description="Siapkan marker sekali, lalu gunakan kapan saja." />
+          <Reveal>
+            <SectionHeading eyebrow="How it works" title="Tiga langkah menuju AR" id="how-title" description="Siapkan marker sekali, lalu gunakan kapan saja." />
+          </Reveal>
           <HowSteps />
-          <div className="mt-10 flex justify-center gap-3">
+          <Reveal delay={200} className="mt-10 flex justify-center gap-3">
             <Button to="/about#guide" variant="secondary">
               Baca panduan AR
             </Button>
             <Button to="/ar" icon={ScanLine}>
               Coba AR Scanner
             </Button>
-          </div>
+          </Reveal>
         </div>
       </section>
 
-      <MarkerCardsPromo />
+      <Reveal threshold={0.1}>
+        <MarkerCardsPromo />
+      </Reveal>
 
       {/* CTA */}
-      <section className="container-av py-16" aria-labelledby="cta-title">
+      <Reveal as="section" className="container-av py-16" aria-labelledby="cta-title">
         <div className="relative overflow-hidden rounded-3xl border border-pulse-400/20 bg-gradient-to-br from-ink-700 via-ink-800 to-ink-900 p-10 text-center sm:p-14">
           <div className="grid-bg absolute inset-0 opacity-50" aria-hidden="true" />
           <div className="absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-pulse-400/20 blur-3xl" aria-hidden="true" />
@@ -142,7 +150,8 @@ export default function HomePage() {
             </div>
           </div>
         </div>
-      </section>
+      </Reveal>
+      <ContinueLearning />
     </>
   );
 }

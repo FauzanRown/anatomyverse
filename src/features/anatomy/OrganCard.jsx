@@ -5,12 +5,18 @@ import OrganIllustration from '../../components/illustrations/OrganIllustration.
 import Button from '../../components/ui/Button.jsx';
 import { categoryLabel } from '../../data/categories.js';
 import { organThumbnail } from '../../config/assets.js';
+import { useTilt } from '../../hooks/useTilt.js';
 
 export default function OrganCard({ organ, compact = false, visited = false }) {
   // Gambar render model 3D asli; bila file belum ada, kembali ke ilustrasi SVG.
   const [thumbFailed, setThumbFailed] = useState(false);
+  const tilt = useTilt();
   return (
-    <article className="card-av group relative flex flex-col overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-pulse-400/30 hover:shadow-[0_20px_60px_-25px_rgba(34,211,238,0.45)]">
+    <article
+      {...tilt}
+      className="card-av tilt-card group relative flex flex-col overflow-hidden transition-[border-color,box-shadow] duration-300 hover:border-pulse-400/30 hover:shadow-[0_20px_60px_-25px_rgba(34,211,238,0.45)]"
+    >
+      <span className="tilt-glare" aria-hidden="true" />
       <Link to={`/organ/${organ.id}`} className="relative block overflow-hidden" tabIndex={-1} aria-hidden="true">
         <div className="grid-bg relative aspect-[4/3] bg-gradient-to-br from-ink-800 to-ink-900">
           <div
