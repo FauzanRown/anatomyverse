@@ -1,6 +1,7 @@
 import { BookMarked, Camera, CheckCircle2, Cpu, ExternalLink, Globe, Goal, HelpCircle, Smartphone, Users } from 'lucide-react';
 import { REFERENCES } from '../data/references.js';
 import { TEAM, PROJECT_INFO } from '../data/team.js';
+import { assetUrl } from '../config/assets.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import Button from '../components/ui/Button.jsx';
 import { Notice } from '../components/ui/States.jsx';
@@ -101,20 +102,31 @@ export default function AboutPage() {
         </Section>
 
         <Section id="team" icon={Users} title="Tim pengembang" className="lg:col-span-2">
-          <p className="mb-4 text-sm text-slate-500">
-            Data di bawah adalah placeholder — ubah di <code className="rounded bg-white/10 px-1">src/data/team.js</code>.
-          </p>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid gap-4 md:grid-cols-2">
             {TEAM.map((m) => (
-              <li key={m.name} className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 text-center">
-                <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-pulse-400/30 to-tealx-400/20 font-display text-lg font-bold text-white">{m.initials}</span>
-                <p className="mt-3 font-semibold text-white">{m.name}</p>
-                <p className="text-sm text-slate-400">{m.role}</p>
+              <li key={m.name} className="group relative flex items-center gap-5 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.05] to-white/[0.01] p-5 transition-colors hover:border-pulse-400/40">
+                <span className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-pulse-400/10 blur-2xl" aria-hidden="true" />
+                <img
+                  src={assetUrl(m.photo)}
+                  alt={`Foto ${m.name}`}
+                  width="88"
+                  height="88"
+                  loading="lazy"
+                  className="h-20 w-20 shrink-0 rounded-2xl object-cover ring-2 ring-pulse-400/40 ring-offset-2 ring-offset-ink-900 sm:h-[88px] sm:w-[88px]"
+                />
+                <div className="min-w-0">
+                  <p className="font-display text-lg font-semibold leading-tight text-white">{m.name}</p>
+                  <p className="mt-1.5 inline-flex rounded-full bg-pulse-400/15 px-2.5 py-0.5 text-xs font-semibold text-pulse-200">{m.role}</p>
+                  <dl className="mt-2.5 space-y-0.5 text-sm">
+                    <div className="flex gap-2"><dt className="w-10 shrink-0 text-slate-500">NIM</dt><dd className="font-mono text-slate-200">{m.nim || '—'}</dd></div>
+                    <div className="flex gap-2"><dt className="w-10 shrink-0 text-slate-500">Prodi</dt><dd className="text-slate-300">{PROJECT_INFO.program}</dd></div>
+                  </dl>
+                </div>
               </li>
             ))}
           </ul>
           <dl className="mt-5 grid gap-2 text-sm text-slate-400 sm:grid-cols-3">
-            <div><dt className="text-slate-500">Institusi</dt><dd className="text-slate-200">Universitas Ahmad Dahlan</dd></div>
+            <div><dt className="text-slate-500">Institusi</dt><dd className="text-slate-200">{PROJECT_INFO.institution}</dd></div>
             <div><dt className="text-slate-500">Pembimbing / reviewer</dt><dd className="text-slate-200">{PROJECT_INFO.advisor}</dd></div>
             <div><dt className="text-slate-500">Kontak</dt><dd className="text-slate-200">{PROJECT_INFO.contact}</dd></div>
           </dl>

@@ -44,11 +44,10 @@ export default function HomePage() {
                 Explore Anatomy
               </Button>
             </div>
-            <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4">
+            <dl className="mt-10 grid max-w-sm grid-cols-2 gap-4">
               {[
                 [String(ORGANS.length), 'Organ utama'],
                 [String(TOTAL_HOTSPOTS), 'Hotspot interaktif'],
-                ['0', 'Login diperlukan'],
               ].map(([v, l]) => (
                 <div key={l} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
                   <dt className="text-xs text-slate-400">{l}</dt>
