@@ -12,8 +12,8 @@ export const TEAM = [
   },
   {
     name: 'Ahmad Farid Malarangeng',
-    nim: '',
-    role: 'Frontend & 3D Developer',
+    nim: '2400018034',
+    role: 'Pengembang',
     photo: '/images/team/member-2.svg',
   },
 ];
@@ -21,6 +21,6 @@ export const TEAM = [
 export const PROJECT_INFO = {
   institution: 'Universitas Ahmad Dahlan',
   program: 'S1 Informatika',
-  contact: '[email@contoh.ac.id]',
-  advisor: '[Nama Dosen Pembimbing / Reviewer Medis]',
+  contact: '2400018012@webmail.uad.ac.id',
+  advisor: 'Ika Arfiani, S.T., M.Cs.',
 };
