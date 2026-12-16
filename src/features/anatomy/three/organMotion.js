@@ -65,6 +65,12 @@ const DEFINITIONS = {
   },
 };
 
+/** Kurva gerak (periode & fungsi at(p)) untuk dipakai skrip yang menanam klip animasi ke GLB. */
+export function getMotionCurve(organId) {
+  const def = DEFINITIONS[organId];
+  return def ? { title: def.title, tempo: def.tempo, period: def.period, at: def.at } : null;
+}
+
 export function hasOrganMotion(organId) {
   return Boolean(DEFINITIONS[organId]);
 }

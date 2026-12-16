@@ -10,7 +10,8 @@
     "markers": "node scripts/generate-markers.mjs",
     "models": "node scripts/build-models.mjs",
     "cards": "node scripts/generate-marker-cards.mjs",
-    "thumbs": "node scripts/render-thumbnails.mjs"
+    "thumbs": "node scripts/render-thumbnails.mjs",
+    "animations": "node scripts/add-animations.mjs"
   },
   "devDependencies": {
     "@gltf-transform/core": "^4.5.1",

@@ -191,6 +191,9 @@ Skrip `scripts/render-thumbnails.mjs` menjalankan Vite + Playwright (Chromium) d
 
 ### Animasi ilustratif (jantung & paru-paru)
 
+**Klip animasi di dalam GLB (dipakai di AR).** `scripts/add-animations.mjs` menanam dua klip glTF ke `heart.glb` dan `lungs.glb`: `beat`/`breath` (detak jantung 1,2 s / napas 5 s, kurva sama dengan viewer 3D) dan `spin` (putar 360° dalam 8 s). Skrip ini dijalankan otomatis oleh `npm run models`, atau sendiri dengan `npm run animations`. Di AR Scanner, klip diputar dengan `THREE.AnimationMixer`; panel **Animasi** berisi pilihan klip, Play/Pause, ulang dari awal, dan keterangan tiap tahap.
+
+**Animasi di viewer 3D.**
 `src/features/anatomy/three/organMotion.js` menggerakkan model GLB asli dengan transformasi sederhana: jantung mengecil-membesar dengan siklus 1,2 detik (sistol atrium → sistol ventrikel → diastol), paru-paru mengembang-mengempis dengan siklus 5 detik (inspirasi → ekspirasi; trakea diam). Tampil di viewer 3D dengan label **"Ilustrasi · bukan simulasi fisiologis"** — bentuk & besar gerakan dibesar-besarkan agar terlihat, bukan hasil pengukuran. Organ lain belum punya animasi; tambahkan entri baru di `MOTIONS` pada file tersebut.
 
 ### Mengganti dengan model lain

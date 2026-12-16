@@ -3,6 +3,7 @@ import { AR_CONFIG, assetUrl, MODEL_NORMALIZED_SIZE } from '../../config/assets.
 import { getOrgan, MARKER_MAP } from '../../data/organs/index.js';
 import { disposeObject, loadOrganModel } from '../anatomy/three/loadOrganModel.js';
 import { applyLook, prepareModel, solidMeshes } from '../anatomy/three/modelLook.js';
+import { getMotionCurve } from '../anatomy/three/organMotion.js';
 
 /**
  * Membuat sesi WebAR MindAR + Three.js.
@@ -38,7 +39,7 @@ export async function startArSession({ container, onFound, onLost, onModelState,
     const anchor = mindar.addAnchor(m.targetIndex);
     const holder = new THREE.Group();
     anchor.group.add(holder);
-    const entry = { organ, anchor, holder, ar, spin: 0, state: 'idle', object: null, look: null, parts: {}, labels: [], solid: [] };
+    const entry = { organ, anchor, holder, ar, spin: 0, state: 'idle', object: null, look: null, parts: {}, labels: [], solid: [], mixer: null, clips: [] };
     anchor.onTargetFound = () => {
       onFound?.(organ.id);
       if (entry.state === 'idle') {
@@ -54,15 +55,48 @@ export async function startArSession({ container, onFound, onLost, onModelState,
           entry.look = prepareModel(res.object);
           entry.parts = res.hotspotParts ?? {};
           entry.labels = buildLabelAnchors(organ, res.object, holder);
+          setupClips(entry, res);
           applyEntryLook(entry);
           entry.state = 'ready';
-          onModelState?.(organ.id, { state: 'ready', source: res.source, error: res.error });
+          onModelState?.(organ.id, {
+            state: 'ready',
+            source: res.source,
+            error: res.error,
+            clips: entry.clips.map(({ name, label, tempo }) => ({ name, label, tempo })),
+          });
         });
       }
     };
     anchor.onTargetLost = () => onLost?.(organ.id);
     return entry;
   });
+
+  /**
+   * Klip animasi glTF yang tertanam di file GLB (scripts/add-animations.mjs), diputar dengan AnimationMixer.
+   * Satu klip aktif per organ; anim.playing berlaku untuk organ yang sedang terlihat.
+   */
+  const anim = { playing: false, clip: {} }; // clip: { [organId]: name }
+  function setupClips(entry, res) {
+    if (!res.animations?.length || !res.clipsRoot) return;
+    entry.mixer = new THREE.AnimationMixer(res.clipsRoot);
+    entry.clips = res.animations.map((clip) => {
+      const extras = clip.userData ?? {};
+      const action = entry.mixer.clipAction(clip);
+      action.setLoop(THREE.LoopRepeat, Infinity);
+      return { name: clip.name, label: extras.label || clip.name, tempo: extras.tempo || '', action, clip };
+    });
+    activateClip(entry, anim.clip[entry.organ.id] ?? entry.clips[0].name);
+  }
+  function activateClip(entry, name) {
+    const target = entry.clips.find((c) => c.name === name) ?? entry.clips[0];
+    entry.clips.forEach((c) => {
+      if (c !== target) c.action.stop();
+    });
+    target.action.reset().play();
+    target.action.paused = !anim.playing;
+    entry.mixer.update(0);
+    anim.clip[entry.organ.id] = target.name;
+  }
 
   const look = { xray: false, selected: null }; // selected: { organId, hotspotId }
   function applyEntryLook(entry) {
@@ -124,6 +158,7 @@ export async function startArSession({ container, onFound, onLost, onModelState,
     timer.update();
       const dt = timer.getDelta();
     entries.forEach((e) => {
+      if (e.mixer && anim.playing) e.mixer.update(dt);
       if (user.autoRotate) e.spin += dt * 0.8;
       const base = e.ar.rotation ?? [0, 0, 0];
       // rotasi bawaan: model berdiri tegak di atas marker (sumbu Y model ↔ normal marker)
@@ -189,6 +224,40 @@ export async function startArSession({ container, onFound, onLost, onModelState,
     setXray: (v) => {
       look.xray = v;
       entries.forEach(applyEntryLook);
+    },
+    /** Memilih klip animasi organ (mis. "beat" atau "spin"). */
+    setAnimation: (organId, name) => {
+      anim.clip[organId] = name;
+      const e = entries.find((x) => x.organ.id === organId);
+      if (e?.mixer) activateClip(e, name);
+    },
+    setAnimationPlaying: (v) => {
+      anim.playing = v;
+      entries.forEach((e) => e.clips.forEach((c) => {
+        c.action.paused = !v;
+      }));
+    },
+    /** Mengembalikan pose awal klip aktif (berhenti di frame pertama). */
+    resetAnimation: (organId) => {
+      const e = entries.find((x) => x.organ.id === organId);
+      if (!e?.mixer) return;
+      const c = e.clips.find((x) => x.name === anim.clip[organId]);
+      c?.action.reset();
+      if (c) c.action.paused = !anim.playing;
+      e.mixer.update(0);
+    },
+    /** Status klip aktif: nama, progres 0–1, dan keterangan tahap (untuk detak/napas). */
+    animationState: (organId) => {
+      const e = entries.find((x) => x.organ.id === organId);
+      const c = e?.clips.find((x) => x.name === anim.clip[organId]);
+      if (!c) return null;
+      const p = (c.action.time % c.clip.duration) / c.clip.duration;
+      const curve = c.name === 'spin' ? null : getMotionCurve(organId);
+      return {
+        name: c.name,
+        progress: p,
+        phase: curve ? curve.at(p).phase : `Model berputar ${Math.round(p * 360)}° — amati sisi depan, samping, dan belakang`,
+      };
     },
     resetTransform: () => {
       Object.assign(user, { scale: 1, rotationY: 0, tiltX: 0, autoRotate: false });

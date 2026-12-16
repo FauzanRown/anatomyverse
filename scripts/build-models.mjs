@@ -682,4 +682,10 @@ for (const key of keys) {
   if (!ORGANS[key]) { console.error(`Organ tidak dikenal: ${key}`); process.exit(1); }
   await buildOrgan(key, ORGANS[key]);
 }
+// tanam klip animasi glTF (detak/napas + putar 360°) ke heart.glb & lungs.glb yang baru dibangun
+const animated = keys.filter((k) => k === 'heart' || k === 'lungs');
+if (animated.length) {
+  const { execFileSync } = await import('node:child_process');
+  execFileSync(process.execPath, [path.join(path.dirname(fileURLToPath(import.meta.url)), 'add-animations.mjs'), ...animated], { stdio: 'inherit' });
+}
 console.log('\nSelesai. Atribusi wajib: "BodyParts3D, (c) The Database Center for Life Science, CC BY-SA 2.1 Japan".');

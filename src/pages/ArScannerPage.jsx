@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertTriangle, ArrowLeft, Camera, CameraOff, CheckCircle2, CircleDashed, FileDown, FileWarning, Layers, Tags, X, Info, Loader2, Maximize2, Minimize2,
-  Printer, RotateCcw, RotateCw, Rotate3d, ScanLine, Sun, Target, XCircle,
+  Pause, Play, Printer, RotateCcw, RotateCw, Rotate3d, ScanLine, SkipBack, Sun, Target, XCircle,
 } from 'lucide-react';
 import { AR_CONFIG, assetUrl } from '../config/assets.js';
 import { getOrgan, ORGANS } from '../data/organs/index.js';
@@ -48,6 +48,9 @@ export default function ArScannerPage() {
   const [showLabels, setShowLabels] = useState(true);
   const [xray, setXray] = useState(false);
   const [selectedHs, setSelectedHs] = useState(null); // { organId, id }
+  const [animPlaying, setAnimPlaying] = useState(false);
+  const [animClip, setAnimClip] = useState({}); // { [organId]: nama klip }
+  const [animInfo, setAnimInfo] = useState(null); // { organId, name, progress, phase }
   const labelEls = useRef({});
   const showLabelsRef = useRef(true);
 
@@ -131,6 +134,8 @@ export default function ArScannerPage() {
       session.setTilt(tilt);
       session.setAutoRotate(autoRotate);
       session.setXray(xray);
+      session.setAnimationPlaying(animPlaying);
+      Object.entries(animClip).forEach(([id, name]) => session.setAnimation(id, name));
     } catch (err) {
       stopAr();
       stageRef.current?.replaceChildren();
@@ -214,6 +219,18 @@ export default function ArScannerPage() {
       return !v;
     });
   };
+  const toggleAnim = () => {
+    setAnimPlaying((v) => {
+      apply((x) => x.setAnimationPlaying(!v));
+      return !v;
+    });
+  };
+  const chooseClip = (organId, name) => {
+    setAnimClip((m) => ({ ...m, [organId]: name }));
+    apply((x) => x.setAnimation(organId, name));
+  };
+  const resetAnim = (organId) => apply((x) => x.resetAnimation(organId));
+
   const resetTransform = () => {
     setScale(1);
     setRotation(0);
@@ -221,6 +238,22 @@ export default function ArScannerPage() {
     setAutoRotate(false);
     apply((x) => x.resetTransform());
   };
+
+  const animOrganId = marker.status === 'detected' && models[marker.organId]?.clips?.length ? marker.organId : null;
+  useEffect(() => {
+    if (!animOrganId) {
+      setAnimInfo(null);
+      return undefined;
+    }
+    const read = () => {
+      const st = sessionRef.current?.animationState(animOrganId);
+      setAnimInfo(st ? { organId: animOrganId, ...st } : null);
+    };
+    read();
+    if (!animPlaying) return undefined;
+    const t = setInterval(read, 150);
+    return () => clearInterval(t);
+  }, [animOrganId, animPlaying, animClip]);
 
   const canStart = support.supported && targetsStatus === 'available';
   const detectedOrgan = marker.organId ? getOrgan(marker.organId) : null;
@@ -286,7 +319,7 @@ export default function ArScannerPage() {
             )}
 
             {/* bar atas */}
-            <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 bg-gradient-to-b from-black/70 to-transparent p-3 pt-[max(12px,env(safe-area-inset-top))]">
+            <div className="absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-2 bg-gradient-to-b from-black/70 to-transparent p-3 pt-[max(12px,env(safe-area-inset-top))]">
               <button type="button" onClick={() => { stop(); navigate(focusOrgan ? `/organ/${focusOrgan.id}` : '/explore'); }} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-black/50 px-3 text-sm font-semibold text-white backdrop-blur">
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Kembali
               </button>
@@ -297,7 +330,7 @@ export default function ArScannerPage() {
             </div>
 
             {/* panel bawah */}
-            <div className="absolute inset-x-0 bottom-0 p-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+            <div className="absolute inset-x-0 bottom-0 z-30 p-3 pb-[max(12px,env(safe-area-inset-bottom))]">
               <div className="mx-auto max-w-xl rounded-2xl border border-white/10 bg-ink-950/75 p-3 text-white backdrop-blur-xl">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm text-slate-200" aria-live="polite">
@@ -333,6 +366,17 @@ export default function ArScannerPage() {
                       <p className="mt-1 text-[11px] text-slate-400">Bagian ini tidak dipisahkan pada model; lokasinya ditandai label.</p>
                     )}
                   </div>
+                )}
+                {animOrganId && (
+                  <AnimationPanel
+                    clips={models[animOrganId].clips}
+                    active={animClip[animOrganId] ?? models[animOrganId].clips[0].name}
+                    playing={animPlaying}
+                    info={animInfo?.organId === animOrganId ? animInfo : null}
+                    onToggle={toggleAnim}
+                    onChoose={(name) => chooseClip(animOrganId, name)}
+                    onReset={() => resetAnim(animOrganId)}
+                  />
                 )}
                 {panelOpen && (
                   <div className="mt-3 grid gap-3">
@@ -542,6 +586,58 @@ function Range({ label, value, min, max, step, display, onChange }) {
       </label>
       <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="h-1.5 flex-1 cursor-pointer accent-cyan-400" />
       <span className="w-12 text-right font-mono text-xs text-pulse-200">{display}</span>
+    </div>
+  );
+}
+
+/** Kontrol klip animasi glTF di AR: pilih animasi, Play/Pause, ulang, dan keterangan tahap. */
+function AnimationPanel({ clips, active, playing, info, onToggle, onChoose, onReset }) {
+  const clip = clips.find((c) => c.name === active) ?? clips[0];
+  const illustrative = clip.name !== 'spin';
+  return (
+    <div className="mt-2 rounded-xl border border-white/10 bg-white/5 p-2.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-semibold text-slate-300">Animasi</span>
+        <div className="flex gap-1 rounded-lg bg-black/30 p-0.5" role="radiogroup" aria-label="Pilih animasi">
+          {clips.map((c) => (
+            <button
+              key={c.name}
+              type="button"
+              role="radio"
+              aria-checked={c.name === clip.name}
+              onClick={() => onChoose(c.name)}
+              className={cn('h-8 rounded-md px-2.5 text-xs font-semibold', c.name === clip.name ? 'bg-pulse-400 text-ink-950' : 'text-white hover:bg-white/10')}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+        <div className="ml-auto flex gap-1.5">
+          <button type="button" onClick={onReset} aria-label="Ulang animasi dari awal" className="grid h-8 w-8 place-items-center rounded-lg bg-white/10 hover:bg-white/15">
+            <SkipBack className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-pressed={playing}
+            className={cn('inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold', playing ? 'bg-white/15 text-white' : 'bg-pulse-400 text-ink-950')}
+          >
+            {playing ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
+            {playing ? 'Pause' : 'Play'}
+          </button>
+        </div>
+      </div>
+      {info && (
+        <div className="mt-2">
+          <div className="h-1 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+            <div className="h-full bg-pulse-400" style={{ width: `${Math.round(info.progress * 100)}%` }} />
+          </div>
+          <p className="mt-1.5 text-xs leading-snug text-slate-200" aria-live="polite">
+            {illustrative && <span className="mr-1 font-semibold uppercase tracking-wide text-amber-200">Ilustrasi ·</span>}
+            {playing ? info.phase : `Dijeda — tekan Play untuk memutar ${clip.label.toLowerCase()}${clip.tempo ? ` (${clip.tempo})` : ''}.`}
+          </p>
+        </div>
+      )}
     </div>
   );
 }
