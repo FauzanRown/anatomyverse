@@ -110,6 +110,16 @@ export async function startArSession({ container, onFound, onLost, onModelState,
   let stopped = false;
   await mindar.start();
 
+  // Sesuaikan ulang tampilan kamera bila ukuran layar berubah (bilah alamat browser HP muncul/hilang,
+  // HP diputar) atau resolusi kamera berubah setelah mulai — MindAR hanya menghitung saat window resize.
+  const refit = () => {
+    if (!stopped && mindar.video?.videoWidth) mindar.resize();
+  };
+  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(refit) : null;
+  ro?.observe(container);
+  mindar.video?.addEventListener('resize', refit);
+  const refitTimers = [300, 1000, 2500].map((ms) => setTimeout(refit, ms));
+
   // proyeksi label hotspot ke koordinat layar container
   const tmp = new THREE.Vector3();
   const camPos = new THREE.Vector3();
@@ -177,6 +187,9 @@ export async function startArSession({ container, onFound, onLost, onModelState,
   function stop() {
     if (stopped) return;
     stopped = true;
+    ro?.disconnect();
+    refitTimers.forEach(clearTimeout);
+    mindar.video?.removeEventListener('resize', refit);
     renderer.setAnimationLoop(null);
     try {
       mindar.stop();

@@ -119,6 +119,14 @@
 .ar-stage video,
 .ar-stage canvas {
   position: absolute !important;
+  /* Preflight Tailwind memberi video max-width:100% + height:auto. MindAR mengatur ukuran video
+     lebih besar dari layar (mode "cover"); batas itu membuat gambar kamera mengecil dan
+     menyisakan bidang hitam di HP tegak. */
+  max-width: none !important;
+  max-height: none !important;
+}
+.ar-stage video {
+  object-fit: cover;
 }
 
 @media (prefers-reduced-motion: reduce) {
